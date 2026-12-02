@@ -1,3 +1,4 @@
+# Test branch: the preview action finds the Vercel URL itself.
 # Records each PR head's Vercel preview as an Antidote build on the staging
 # platform. Nothing is tested on push: comment `@antidoteapp` on the PR to
 # start a test, and the Antidote GitHub App posts the results there.
