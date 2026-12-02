@@ -220,7 +220,7 @@ export function Board({ getToken }: BoardProps) {
 
       <div className="xp-pane-title">
         <PixelIcon name="folder" size={16} />
-        Sent Items
+        Sent Items{count > 0 ? ` (${count})` : ""}
       </div>
       <SentItems
         messages={messages}
