@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.29](https://github.com/jacantwell/home-dash/compare/v0.2.28...v0.2.29) (2026-12-21)
+
+
+### Features
+
+* **web:** add pub map and rankings ([#138](https://github.com/jacantwell/home-dash/issues/138)) ([0f2561b](https://github.com/jacantwell/home-dash/commit/0f2561be5f94d9d4dd870005aa5ec9a35a10817d))
+
 ## [0.2.28](https://github.com/jacantwell/home-dash/compare/v0.2.27...v0.2.28) (2026-11-18)
 
 
