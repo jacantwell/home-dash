@@ -15,6 +15,7 @@ from api.config import Settings
 from api.db import Message, MessageRepo, get_repo
 from api.gallery import router as gallery_router
 from api.photos import PhotoStore
+from api.pubs import router as pubs_router
 from api.sprites import (
     NAME_MAX,
     NAME_PATTERN,
@@ -234,6 +235,7 @@ def create_app(
     # None -> built on first use from settings (see get_photo_store)
     app.state.photo_store = photo_store
     app.include_router(gallery_router)
+    app.include_router(pubs_router)
 
     @app.get("/api/healthz")
     def healthz() -> dict[str, bool]:

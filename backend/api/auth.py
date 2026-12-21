@@ -75,3 +75,13 @@ def current_user(request: Request, token: str = Depends(bearer_token)) -> Claims
         return verifier.verify(token)
     except AuthError as exc:
         raise _unauthorized(str(exc)) from exc
+
+
+def optional_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+) -> Claims | None:
+    """None when no token is sent; a token that is sent must still be valid."""
+    if credentials is None or not credentials.credentials:
+        return None
+    return current_user(request, credentials.credentials)
