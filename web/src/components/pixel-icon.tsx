@@ -163,6 +163,43 @@ GGGGWWWWWWWGG
 .GG........G.
 .G.G......G..
 ....GGGGGG...`,
+  pint: `
+..WWWWWWWW....
+.WWWWWWWWWW...
+.#WWWWWWWW#...
+.#YYYYYYYY#...
+.#YYYYYYYY####
+.#YYYYYYYY#..#
+.#YYYYYYYY#..#
+.#YyYYYYYY#..#
+.#YyYYYYYY####
+.#YyYYYYYY#...
+.#YYYYYYYY#...
+..########....`,
+  pin: `
+....RRRRR....
+..RRRRRRRRR..
+.RRRRRWWRRRR.
+.RRRRWWWWRRR.
+.RRRRWWWWRRR.
+.RRRRRWWRRRR.
+..RRRRRRRRR..
+...RRRRRRR...
+....RRRRR....
+.....RRR.....
+......R......`,
+  table: `
+################
+#BBBBBBBBBBBBBB#
+################
+#WWWW#WWWWWWWWW#
+################
+#WWWW#WWWWWWWWW#
+################
+#WWWW#WWWWWWWWW#
+################
+#WWWW#WWWWWWWWW#
+################`,
 } as const;
 
 export type IconName = keyof typeof ICONS;
