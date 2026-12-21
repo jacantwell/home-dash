@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.31](https://github.com/jacantwell/home-dash/compare/v0.2.30...v0.2.31) (2026-12-21)
+
+
+### Features
+
+* **web:** rate pubs on aesthetic, beer, toilets, outside and staff ([#143](https://github.com/jacantwell/home-dash/issues/143)) ([efaaad7](https://github.com/jacantwell/home-dash/commit/efaaad751dbfb06176c84a3f2da0b295e82e02bc))
+
 ## [0.2.30](https://github.com/jacantwell/home-dash/compare/v0.2.29...v0.2.30) (2026-12-21)
 
 
