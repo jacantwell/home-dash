@@ -16,7 +16,7 @@ Headers = Callable[[str], dict[str, str]]
 URL = "/api/pubs"
 ME, HER = "user_me", "user_her"
 PUB = {"name": "The Prospect of Whitby", "lat": 51.507, "lng": -0.051, "osm_ref": "node/123"}
-SCORES = {"pint": 4, "vibe": 5}
+SCORES = {"beer": 4, "aesthetic": 5}
 
 
 @pytest.fixture
@@ -154,11 +154,11 @@ def test_rating_again_replaces_mine_and_keeps_hers(
     client: TestClient, as_user: Headers, repo: InMemoryPubRepo
 ) -> None:
     pub_id = _pub(repo)
-    client.put(_rating_url(pub_id), json={"scores": {"pint": 2}}, headers=as_user(HER))
-    client.put(_rating_url(pub_id), json={"scores": {"pint": 3}}, headers=as_user())
-    client.put(_rating_url(pub_id), json={"scores": {"pint": 5}}, headers=as_user())
+    client.put(_rating_url(pub_id), json={"scores": {"beer": 2}}, headers=as_user(HER))
+    client.put(_rating_url(pub_id), json={"scores": {"beer": 3}}, headers=as_user())
+    client.put(_rating_url(pub_id), json={"scores": {"beer": 5}}, headers=as_user())
     ratings = client.get(URL, headers=as_user()).json()["pubs"][0]["ratings"]
-    assert {(r["rater_name"], r["scores"]["pint"], r["mine"]) for r in ratings} == {
+    assert {(r["rater_name"], r["scores"]["beer"], r["mine"]) for r in ratings} == {
         ("her", 2, False),
         ("me", 5, True),
     }
@@ -178,12 +178,13 @@ def test_rate_accepts_every_category(
     [
         pytest.param({}, id="no-scores"),
         pytest.param({"scores": {}}, id="empty-scores"),
-        pytest.param({"scores": {"pint": 0}}, id="zero-stars"),
-        pytest.param({"scores": {"pint": 6}}, id="six-stars"),
-        pytest.param({"scores": {"pint": 3.5}}, id="half-star"),
-        pytest.param({"scores": {"pint": "4"}}, id="string-stars"),
-        pytest.param({"scores": {"pint": True}}, id="bool-stars"),
+        pytest.param({"scores": {"beer": 0}}, id="zero-stars"),
+        pytest.param({"scores": {"beer": 6}}, id="six-stars"),
+        pytest.param({"scores": {"beer": 3.5}}, id="half-star"),
+        pytest.param({"scores": {"beer": "4"}}, id="string-stars"),
+        pytest.param({"scores": {"beer": True}}, id="bool-stars"),
         pytest.param({"scores": {"crisps": 4}}, id="unknown-category"),
+        pytest.param({"scores": {"pint": 4}}, id="retired-category"),
         pytest.param({"scores": SCORES, "note": "x" * (NOTE_MAX + 1)}, id="long-note"),
     ],
 )

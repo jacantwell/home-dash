@@ -2,11 +2,11 @@ import type { Pub } from "./api";
 
 // Shared with backend/api/pubs.py.
 export const CATEGORIES = [
-  { key: "pint", label: "Pint" },
-  { key: "vibe", label: "Vibe" },
-  { key: "value", label: "Value" },
+  { key: "aesthetic", label: "Aesthetic" },
+  { key: "beer", label: "Beer choice" },
+  { key: "toilets", label: "Toilets" },
+  { key: "outside", label: "Outside space" },
   { key: "staff", label: "Staff" },
-  { key: "loos", label: "Loos" },
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]["key"];

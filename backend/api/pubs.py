@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, StrictInt, field_validator
 from api.auth import Claims, current_user, optional_user
 
 # Shared with web/src/lib/pubs.ts.
-Category = Literal["pint", "vibe", "value", "staff", "loos"]
+Category = Literal["aesthetic", "beer", "toilets", "outside", "staff"]
 CATEGORIES: tuple[str, ...] = Category.__args__
 STARS_MIN, STARS_MAX = 1, 5
 NAME_MAX = 80
