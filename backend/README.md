@@ -175,7 +175,7 @@ caller's own rating with `mine` and their pubs with `deletable`.
 `POST /api/pubs` takes `{"name": 1..80, "address": ..200 | null, "lat", "lng", "osm_ref":
 "node|way|relation/<id>" | null}`; `osm_ref` is unique so the same OpenStreetMap pub can't be
 added twice. `PUT /api/pubs/{id}/rating` takes `{"scores": {"<category>": 1..5}, "note": ..280 |
-null}` with at least one of the categories `pint`, `vibe`, `value`, `staff`, `loos`; a second PUT
+null}` with at least one of the categories `aesthetic`, `beer`, `toilets`, `outside`, `staff`; a second PUT
 replaces the caller's rating. Averages are worked out in the frontend.
 
 ```

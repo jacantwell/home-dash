@@ -326,7 +326,7 @@ describe("pubs", () => {
     ],
     [
       "ratePub",
-      () => ratePub("tok", "p1", { scores: { pint: 4 }, note: null }, fakeFetch(200, pub)),
+      () => ratePub("tok", "p1", { scores: { beer: 4 }, note: null }, fakeFetch(200, pub)),
     ],
   ])("%s returns the pub", async (_, call) => {
     expect(await call()).toEqual(pub);
@@ -334,11 +334,11 @@ describe("pubs", () => {
 
   it("rates with PUT on the pub's rating", async () => {
     const fetchImpl = fakeFetch(200, pub);
-    await ratePub("tok", "a b", { scores: { vibe: 5 }, note: "lush" }, fetchImpl);
+    await ratePub("tok", "a b", { scores: { aesthetic: 5 }, note: "lush" }, fetchImpl);
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe("/api/pubs/a%20b/rating");
     expect(init?.method).toBe("PUT");
-    expect(JSON.parse(String(init?.body))).toEqual({ scores: { vibe: 5 }, note: "lush" });
+    expect(JSON.parse(String(init?.body))).toEqual({ scores: { aesthetic: 5 }, note: "lush" });
   });
 
   it("deletes on 204 and surfaces a 403", async () => {

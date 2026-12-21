@@ -41,7 +41,7 @@ const mayflower = pub("1", "The Mayflower", {
   ratings: [
     {
       rater_name: "Her",
-      scores: { pint: 5, vibe: 5 },
+      scores: { beer: 5, aesthetic: 5 },
       note: "river!",
       mine: false,
       updated_at: "2026-12-02T00:00:00Z",
@@ -52,7 +52,7 @@ const grapes = pub("2", "The Grapes", {
   ratings: [
     {
       rater_name: "Her",
-      scores: { pint: 3, vibe: 2 },
+      scores: { beer: 3, aesthetic: 2 },
       note: null,
       mine: false,
       updated_at: "2026-12-02T00:00:00Z",
@@ -150,7 +150,7 @@ describe("table", () => {
 
   it.each([
     ["score", ["The Mayflower", "The Grapes", "Unrated Arms"]],
-    ["vibe", ["The Mayflower", "The Grapes", "Unrated Arms"]],
+    ["aesthetic", ["The Mayflower", "The Grapes", "Unrated Arms"]],
     ["newest", ["The Mayflower", "The Grapes", "Unrated Arms"]],
   ])("ranks by %s, unrated last", async (sort, expected) => {
     await renderLoaded();
@@ -189,7 +189,7 @@ describe("pub sheet", () => {
 
   it("saves my stars and note, and a re-tap clears a category", async () => {
     const rated = pub("3", "Unrated Arms", {
-      ratings: [{ rater_name: "Me", scores: { pint: 4 }, note: "ok", mine: true, updated_at: "x" }],
+      ratings: [{ rater_name: "Me", scores: { beer: 4 }, note: "ok", mine: true, updated_at: "x" }],
     });
     await renderLoaded(undefined, (url, init) =>
       url === "/api/pubs/3/rating" && init?.method === "PUT" ? json(200, rated) : undefined,
@@ -198,16 +198,16 @@ describe("pub sheet", () => {
 
     const save = screen.getByRole("button", { name: "Save rating" });
     expect(save).toBeDisabled();
-    await userEvent.click(screen.getByRole("radio", { name: "Pint: 4 stars" }));
-    await userEvent.click(screen.getByRole("radio", { name: "Loos: 2 stars" }));
-    await userEvent.click(screen.getByRole("radio", { name: "Loos: 2 stars" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Beer choice: 4 stars" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Toilets: 2 stars" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Toilets: 2 stars" }));
     await userEvent.type(screen.getByRole("textbox"), "  ok  ");
     await userEvent.click(save);
 
     expect(await screen.findByText("Saved. Cheers!")).toBeInTheDocument();
     const [[, init]] = calls("PUT", "/api/pubs/3/rating");
     expect(init?.headers).toMatchObject({ Authorization: "Bearer test-token" });
-    expect(JSON.parse(String(init?.body))).toEqual({ scores: { pint: 4 }, note: "ok" });
+    expect(JSON.parse(String(init?.body))).toEqual({ scores: { beer: 4 }, note: "ok" });
     expect(screen.getByText("Me (you)")).toBeInTheDocument();
     expect(screen.getByText("3 pubs · 3 rated")).toBeInTheDocument();
   });
@@ -215,12 +215,12 @@ describe("pub sheet", () => {
   it("prefills my existing rating", async () => {
     const mine = pub("9", "Mine", {
       ratings: [
-        { rater_name: "Me", scores: { vibe: 3 }, note: "cosy", mine: true, updated_at: "x" },
+        { rater_name: "Me", scores: { aesthetic: 3 }, note: "cosy", mine: true, updated_at: "x" },
       ],
     });
     await renderLoaded([mine]);
     await userEvent.click(screen.getByRole("button", { name: "pin: Mine" }));
-    expect(screen.getByRole("radio", { name: "Vibe: 3 stars" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Aesthetic: 3 stars" })).toBeChecked();
     expect(screen.getByRole("textbox")).toHaveValue("cosy");
   });
 

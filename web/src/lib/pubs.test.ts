@@ -36,10 +36,10 @@ function pub(name: string, ratings: Record<string, number>[] = [], created = "20
 
 describe("ratingScore", () => {
   it.each([
-    [{ pint: 4, vibe: 2 }, 3],
-    [{ loos: 1 }, 1],
+    [{ beer: 4, aesthetic: 2 }, 3],
+    [{ toilets: 1 }, 1],
     [{}, null],
-    [{ pint: 5, crisps: 1 }, 5],
+    [{ beer: 5, crisps: 1 }, 5],
   ])("%j -> %s", (scores, expected) => {
     expect(ratingScore(scores)).toBe(expected);
   });
@@ -48,9 +48,9 @@ describe("ratingScore", () => {
 describe("pubScore", () => {
   it.each<[string, Record<string, number>[], number | null]>([
     ["no ratings", [], null],
-    ["one person", [{ pint: 4, vibe: 5 }], 4.5],
+    ["one person", [{ beer: 4, aesthetic: 5 }], 4.5],
     // each person counts once, however many categories they filled in
-    ["two people", [{ pint: 5, vibe: 5, value: 5 }, { pint: 1 }], 3],
+    ["two people", [{ beer: 5, aesthetic: 5, outside: 5 }, { beer: 1 }], 3],
   ])("%s", (_, ratings, expected) => {
     expect(pubScore(pub("p", ratings))).toBe(expected);
   });
@@ -58,27 +58,27 @@ describe("pubScore", () => {
 
 describe("categoryScore", () => {
   it.each([
-    ["pint" as const, 3],
-    ["vibe" as const, 5],
-    ["loos" as const, null],
+    ["beer" as const, 3],
+    ["aesthetic" as const, 5],
+    ["toilets" as const, null],
   ])("%s", (category, expected) => {
-    const p = pub("p", [{ pint: 2, vibe: 5 }, { pint: 4 }]);
+    const p = pub("p", [{ beer: 2, aesthetic: 5 }, { beer: 4 }]);
     expect(categoryScore(p, category)).toBe(expected);
   });
 });
 
 describe("rankPubs", () => {
   const pubs = [
-    pub("Crown", [{ pint: 3, vibe: 3 }], "2026-12-03"),
-    pub("Anchor", [{ pint: 5, vibe: 1 }], "2026-12-01"),
+    pub("Crown", [{ beer: 3, aesthetic: 3 }], "2026-12-03"),
+    pub("Anchor", [{ beer: 5, aesthetic: 1 }], "2026-12-01"),
     pub("Unrated", [], "2026-12-04"),
-    pub("Bell", [{ pint: 2, vibe: 4 }], "2026-12-02"),
+    pub("Bell", [{ beer: 2, aesthetic: 4 }], "2026-12-02"),
   ];
 
   it.each<[SortKey, string[]]>([
     ["score", ["Anchor", "Bell", "Crown", "Unrated"]],
-    ["pint", ["Anchor", "Crown", "Bell", "Unrated"]],
-    ["vibe", ["Bell", "Crown", "Anchor", "Unrated"]],
+    ["beer", ["Anchor", "Crown", "Bell", "Unrated"]],
+    ["aesthetic", ["Bell", "Crown", "Anchor", "Unrated"]],
     ["newest", ["Unrated", "Crown", "Bell", "Anchor"]],
   ])("by %s", (key, expected) => {
     expect(rankPubs(pubs, key).map((p) => p.name)).toEqual(expected);

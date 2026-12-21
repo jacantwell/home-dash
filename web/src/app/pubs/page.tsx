@@ -6,7 +6,8 @@ import { PubsClient } from "./pubs-client";
 
 export const metadata: Metadata = {
   title: "Pubs · home-dash",
-  description: "Every London pub we've been to, on a map, ranked by pint, vibe, value and more.",
+  description:
+    "Every London pub we've been to, on a map, ranked by aesthetic, beer choice, toilets and more.",
 };
 
 const MENU = ["File", "Edit", "View", "Favorites", "Help"];
