@@ -1,5 +1,6 @@
-// Finding pubs in OpenStreetMap, straight from the browser: Overpass for "near me",
-// Nominatim for search by name (submit only; its usage policy bans search-as-you-type).
+// Finding pubs in OpenStreetMap, straight from the browser: Overpass for "near me" (with a
+// Nominatim fallback, public Overpass servers are flaky), Nominatim for search by name.
+// Nominatim is submit-only; its usage policy bans search-as-you-type.
 import { distanceM } from "./pubs";
 
 export interface PubCandidate {
@@ -10,11 +11,17 @@ export interface PubCandidate {
   lng: number;
 }
 
-export const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+// Asked together, first good answer wins.
+export const OVERPASS_URLS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
 export const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 export const NEARBY_RADIUS_M = 250;
 const NEARBY_LIMIT = 30;
 const SEARCH_LIMIT = 10;
+const LOOKUP_TIMEOUT_MS = 4000;
+const METRES_PER_DEGREE = 111_320;
 // Greater London; biases search results without ruling out the rest of the world.
 const LONDON_VIEWBOX = "-0.51,51.69,0.33,51.28";
 const PUBBY = new Set(["pub", "bar", "biergarten"]);
@@ -104,20 +111,57 @@ export function parseNominatim(body: unknown): PubCandidate[] {
   return (pubs.length ? pubs : all).map((p) => p.candidate);
 }
 
+// Rejects on a bad status, a hang, or a body that isn't JSON (some mirrors send HTML with a 200).
+async function getJson(url: string, init: RequestInit, fetchImpl: FetchLike): Promise<unknown> {
+  const res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+  return res.json();
+}
+
+// Nominatim viewbox (left,top,right,bottom) of a square `radius` metres around a point.
+export function boxAround(lat: number, lng: number, radius = NEARBY_RADIUS_M): string {
+  const dLat = radius / METRES_PER_DEGREE;
+  const dLng = radius / (METRES_PER_DEGREE * Math.cos((lat * Math.PI) / 180));
+  return [lng - dLng, lat + dLat, lng + dLng, lat - dLat].map((n) => n.toFixed(5)).join(",");
+}
+
+function overpassNearby(lat: number, lng: number, fetchImpl: FetchLike) {
+  return Promise.any(
+    OVERPASS_URLS.map(async (url) => {
+      const body = new URLSearchParams({ data: overpassQuery(lat, lng) });
+      const json = await getJson(url, { method: "POST", body }, fetchImpl);
+      if (!isObject(json) || !Array.isArray(json.elements)) throw new Error(`${url}: not Overpass`);
+      return parseOverpass(json);
+    }),
+  );
+}
+
+async function nominatimNearby(lat: number, lng: number, fetchImpl: FetchLike) {
+  const params = new URLSearchParams({
+    q: "pub",
+    format: "jsonv2",
+    addressdetails: "1",
+    limit: String(NEARBY_LIMIT),
+    viewbox: boxAround(lat, lng),
+    bounded: "1",
+  });
+  const json = await getJson(`${NOMINATIM_URL}?${params}`, {}, fetchImpl);
+  if (!Array.isArray(json)) throw new Error("not Nominatim");
+  return parseNominatim(json);
+}
+
 export async function nearbyPubs(
   lat: number,
   lng: number,
   fetchImpl: FetchLike = fetch,
 ): Promise<PubCandidate[]> {
-  const res = await fetchImpl(OVERPASS_URL, {
-    method: "POST",
-    body: new URLSearchParams({ data: overpassQuery(lat, lng) }),
-  }).catch(() => null);
-  if (!res?.ok) throw new LookupError("Couldn't reach OpenStreetMap. Try searching instead.");
+  const found = await overpassNearby(lat, lng, fetchImpl)
+    .catch(() => nominatimNearby(lat, lng, fetchImpl))
+    .catch(() => {
+      throw new LookupError("Couldn't reach OpenStreetMap. Try searching instead.");
+    });
   const here: [number, number] = [lat, lng];
-  return parseOverpass(await res.json().catch(() => null)).sort(
-    (a, b) => distanceM(here, [a.lat, a.lng]) - distanceM(here, [b.lat, b.lng]),
-  );
+  return found.sort((a, b) => distanceM(here, [a.lat, a.lng]) - distanceM(here, [b.lat, b.lng]));
 }
 
 export async function searchPubs(
@@ -132,9 +176,8 @@ export async function searchPubs(
     viewbox: LONDON_VIEWBOX,
     countrycodes: "gb",
   });
-  const res = await fetchImpl(`${NOMINATIM_URL}?${params}`, {
-    headers: { Accept: "application/json" },
-  }).catch(() => null);
-  if (!res?.ok) throw new LookupError("Search is down right now. Try again in a minute.");
-  return parseNominatim(await res.json().catch(() => null));
+  const json = await getJson(`${NOMINATIM_URL}?${params}`, {}, fetchImpl).catch(() => null);
+  if (!Array.isArray(json))
+    throw new LookupError("Search is down right now. Try again in a minute.");
+  return parseNominatim(json);
 }
