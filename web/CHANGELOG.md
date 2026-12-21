@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.30](https://github.com/jacantwell/home-dash/compare/v0.2.29...v0.2.30) (2026-12-21)
+
+
+### Bug Fixes
+
+* **web:** fall back when Overpass is down for "I'm here" ([#141](https://github.com/jacantwell/home-dash/issues/141)) ([7fca610](https://github.com/jacantwell/home-dash/commit/7fca610bc5a15961c10e8dbf00ab23d9c761954b))
+
 ## [0.2.29](https://github.com/jacantwell/home-dash/compare/v0.2.28...v0.2.29) (2026-12-21)
 
 
