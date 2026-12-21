@@ -1272,3 +1272,325 @@ ol.pc-log {
   color: #444;
   font-size: 11px;
 }
+
+/* ---------- pubs (phone first) ---------- */
+
+.pubs {
+  font-size: 13px;
+}
+.pubs .xp-tool[aria-pressed="true"] {
+  border-color: var(--xp-face-dark) #fff #fff var(--xp-face-dark);
+  background: #e3e0d0;
+}
+.pubs-muted {
+  color: #6d6a5e;
+}
+.pubs-map {
+  height: min(64dvh, 560px);
+  min-height: 320px;
+  background: #e5e3df;
+  font: 12px/1.4 var(--font-ui);
+}
+
+/* map pins: score badges, coloured by tier */
+.pub-pin-wrap {
+  background: none;
+  border: 0;
+}
+.pub-pin {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #8a877c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  font: bold 12px/1 var(--font-ui);
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+.pub-pin[data-tier="low"] {
+  background: #c0392b;
+}
+.pub-pin[data-tier="mid"] {
+  background: #d9a42e;
+}
+.pub-pin[data-tier="high"] {
+  background: #2fa83a;
+}
+.pub-pin[data-selected] {
+  outline: 3px solid var(--xp-frame);
+  transform: scale(1.2);
+}
+
+/* table */
+.pubs-table-wrap {
+  background: #fff;
+}
+.pubs-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #d5d2ca;
+  background: var(--xp-face);
+}
+.pubs-sort .xp-select {
+  height: 30px;
+  font-size: 13px;
+}
+.pubs-table td {
+  padding: 8px 6px;
+  vertical-align: top;
+}
+.pubs-table td .muted {
+  font-size: 11px;
+}
+.pubs-col-rank {
+  width: 2.25rem;
+  text-align: right;
+}
+.pubs-col-num {
+  width: 4.25rem;
+  text-align: right;
+}
+.pubs-table th.pubs-col-num,
+.pubs-table th.pubs-col-rank {
+  text-align: right;
+}
+.pubs-col-wide {
+  display: none;
+}
+@media (min-width: 640px) {
+  .pubs-col-wide {
+    display: table-cell;
+  }
+}
+
+/* the detail sheet slides up from the bottom, over the map (Leaflet controls sit at 1000) */
+.pubs-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
+  max-width: 56rem;
+  max-height: 72dvh;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--xp-face);
+  border: 3px solid var(--xp-frame);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+  font: 13px/1.4 var(--font-ui);
+  color: #000;
+}
+.pubs-sheet .xp-titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  border-radius: 5px 5px 0 0;
+}
+.pubs-close {
+  display: grid;
+  width: 40px;
+  height: 30px;
+  margin-right: -5px;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.pubs-sheet-body {
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+}
+.pubs-sheet h3 {
+  margin: 14px 0 4px;
+  font-weight: bold;
+}
+.pubs-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.pubs-score-big {
+  font: bold 32px/1 var(--font-title);
+  color: var(--xp-frame);
+}
+.xp-btn.pubs-directions {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-left: auto;
+  color: #000;
+  text-decoration: none;
+}
+.pubs-cats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 0;
+  text-align: center;
+}
+.pubs-cats > div {
+  padding: 4px 0;
+  border: 1px solid var(--xp-face-dark);
+  background: #fff;
+}
+.pubs-cats dt {
+  color: #6d6a5e;
+  font-size: 11px;
+}
+.pubs-cats dd {
+  font-weight: bold;
+}
+.pubs-ratings {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pubs-ratings li {
+  padding: 6px 0;
+  border-top: 1px solid #d5d2ca;
+}
+.pubs-note {
+  display: block;
+  margin-top: 2px;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+/* star rating: big enough for a thumb after a few pints */
+.pubs-star-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+.pubs-stars {
+  display: flex;
+}
+.pubs-star {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 30px;
+  line-height: 1;
+  color: #c9c6b8;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pubs-star[data-on] {
+  color: #e8a317;
+  text-shadow: 0 1px 0 #9a6a00;
+}
+.pubs-star:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+.pubs-note-field {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+.pubs-actions,
+.pubs-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pubs-actions [role="status"] {
+  margin-right: auto;
+}
+.pubs-remove {
+  justify-content: flex-start;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--xp-face-dark);
+}
+.pubs .xp-btn {
+  height: 32px;
+  font-size: 13px;
+}
+
+/* add-pub dialog: pinned to the screen, not the window, so it's reachable on a phone */
+.pubs .xp-overlay {
+  position: fixed;
+  z-index: 1200;
+  align-items: start;
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+.pubs .xp-dialog {
+  max-width: 420px;
+  font-size: 13px;
+}
+.pubs-add {
+  display: grid;
+  gap: 10px;
+}
+.pubs-wide-btn {
+  width: 100%;
+}
+.pubs .xp-btn.pubs-wide-btn {
+  height: 40px;
+}
+.pubs-search {
+  display: flex;
+  gap: 6px;
+}
+.pubs-search .xp-btn {
+  min-width: 0;
+}
+.pubs-error {
+  color: #b32e0c;
+}
+.pubs-results {
+  max-height: 45dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--xp-field-border);
+  background: #fff;
+}
+.pubs-results li + li {
+  border-top: 1px solid #ecebe5;
+}
+.pubs-results li.pubs-muted {
+  padding: 10px;
+}
+.pubs-results button {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.pubs-results button:hover:not(:disabled),
+.pubs-results button:focus-visible {
+  background: #f1f4fa;
+  outline: none;
+}
+
+/* iOS zooms into any input under 16px on focus */
+@media (pointer: coarse) {
+  .pubs .xp-field,
+  .pubs .xp-select {
+    font-size: 16px;
+  }
+}

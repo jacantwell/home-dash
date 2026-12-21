@@ -34,6 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span aria-hidden>&middot;</span>
               <Link href="/rounds">rounds</Link>
               <span aria-hidden>&middot;</span>
+              <Link href="/pubs">pubs</Link>
+              <span aria-hidden>&middot;</span>
               <Link href="/terms">terms</Link>
               <AuthNav />
             </nav>

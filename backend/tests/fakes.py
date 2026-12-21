@@ -7,6 +7,7 @@ from api.calendar import CalendarError, CalendarEvent, google_times
 from api.comments import COMMENT_TTL, Comment
 from api.db import Message, Status
 from api.photos import AlbumRow, PhotoRow, Placement, PresignedPost, StorageError
+from api.pubs import PubNotFound, PubRow, PubTaken, RatingRow
 from api.sprites import Sprite, SpriteNameTaken
 
 
@@ -268,3 +269,41 @@ class FakePhotoStore:
 
     def url(self, key: str) -> str:
         return f"https://cdn.test/{key}?sig"
+
+
+class InMemoryPubRepo:
+    """Newest pub first like the SQL; osm_ref is unique and deletes cascade to ratings."""
+
+    def __init__(self) -> None:
+        self.pubs: dict[UUID, PubRow] = {}
+        self._clock = datetime(2026, 1, 1, tzinfo=UTC)
+
+    def _tick(self) -> datetime:
+        self._clock += timedelta(seconds=1)
+        return self._clock
+
+    def list(self) -> list[PubRow]:
+        return sorted(self.pubs.values(), key=lambda p: p.created_at, reverse=True)
+
+    def get(self, pub_id: UUID) -> PubRow | None:
+        return self.pubs.get(pub_id)
+
+    def create(self, *, osm_ref: str | None, **kwargs: Any) -> PubRow:
+        if osm_ref and any(p.osm_ref == osm_ref for p in self.pubs.values()):
+            raise PubTaken(osm_ref)
+        pub = PubRow(id=uuid4(), osm_ref=osm_ref, created_at=self._tick(), **kwargs)
+        self.pubs[pub.id] = pub
+        return pub
+
+    def delete(self, pub_id: UUID) -> None:
+        self.pubs.pop(pub_id, None)
+
+    def rate(self, *, pub_id: UUID, clerk_user_id: str, **kwargs: Any) -> None:
+        pub = self.pubs.get(pub_id)
+        if pub is None:
+            raise PubNotFound(pub_id)
+        rating = RatingRow(
+            pub_id=pub_id, clerk_user_id=clerk_user_id, updated_at=self._tick(), **kwargs
+        )
+        others = [r for r in pub.ratings if r.clerk_user_id != clerk_user_id]
+        self.pubs[pub_id] = pub.model_copy(update={"ratings": [*others, rating]})

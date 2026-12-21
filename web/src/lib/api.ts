@@ -500,3 +500,71 @@ export async function postToS3(
   const res = await fetchImpl(post.url, { method: "POST", body: form });
   if (!res.ok) throw new ApiError(res.status, `Upload to storage failed (${res.status})`);
 }
+
+// Pubs: a public map of pubs, each signed-in person rates any of the categories in
+// lib/pubs.ts 1-5. `mine`/`deletable` are only ever true when a token was sent.
+export interface PubRating {
+  rater_name: string;
+  scores: Record<string, number>;
+  note: string | null;
+  mine: boolean;
+  updated_at: string;
+}
+
+export interface Pub {
+  id: string;
+  name: string;
+  address: string | null;
+  lat: number;
+  lng: number;
+  osm_ref: string | null;
+  added_by_name: string;
+  deletable: boolean;
+  created_at: string;
+  ratings: PubRating[];
+}
+
+export interface NewPub {
+  name: string;
+  address: string | null;
+  lat: number;
+  lng: number;
+  osm_ref: string | null;
+}
+
+export interface NewPubRating {
+  scores: Record<string, number>;
+  note: string | null;
+}
+
+export async function listPubs(token: string | null, fetchImpl?: FetchLike): Promise<Pub[]> {
+  const body = await request<{ pubs: Pub[] }>("/api/pubs", token, { method: "GET" }, fetchImpl);
+  return body.pubs;
+}
+
+export function createPub(token: string, pub: NewPub, fetchImpl?: FetchLike): Promise<Pub> {
+  return request<Pub>("/api/pubs", token, { method: "POST", body: JSON.stringify(pub) }, fetchImpl);
+}
+
+export function ratePub(
+  token: string,
+  id: string,
+  rating: NewPubRating,
+  fetchImpl?: FetchLike,
+): Promise<Pub> {
+  return request<Pub>(
+    `/api/pubs/${encodeURIComponent(id)}/rating`,
+    token,
+    { method: "PUT", body: JSON.stringify(rating) },
+    fetchImpl,
+  );
+}
+
+export async function deletePub(token: string, id: string, fetchImpl?: FetchLike): Promise<void> {
+  await request<null>(
+    `/api/pubs/${encodeURIComponent(id)}`,
+    token,
+    { method: "DELETE" },
+    fetchImpl,
+  );
+}

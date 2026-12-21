@@ -77,6 +77,10 @@ Without an issuer the service still boots (`/api/healthz` works) and protected r
 | POST   | `/api/albums/{id}/photos`                 | yes                       | `201 UploadTicket`: a presigned POST per variant       |
 | POST   | `/api/photos/{id}/complete`               | yes                       | `200 Photo`; `409` if a variant isn't in S3 yet        |
 | DELETE | `/api/photos/{id}`                        | uploader or album creator | `204`                                                  |
+| GET    | `/api/pubs`                               | optional                  | `200 {"pubs": [Pub]}` newest first                     |
+| POST   | `/api/pubs`                               | yes                       | `201 Pub`; `409` if that OSM pub is already there      |
+| PUT    | `/api/pubs/{id}/rating`                   | yes                       | `200 Pub`; sets (or replaces) the caller's rating      |
+| DELETE | `/api/pubs/{id}`                          | whoever added it          | `204`; its ratings go with it                          |
 
 POST body: `{"text": "1..200 chars after trim", "color": "#rrggbb" | null, "duration_s": 1..60 | null}`.
 `duration_s` is how many seconds the board shows it for (scrolling text loops until it elapses);
@@ -160,4 +164,21 @@ AlbumSummary = {id, title, created_by_name, photo_count, cover_url, deletable, c
 Album        = AlbumSummary + {layout, photos: [Photo]}
 Photo        = {id, album_id, uploader_name, content_type, bytes, width, height,
                 thumb_url, display_url, original_url, deletable, created_at}
+```
+
+### Pubs
+
+A map of pubs and how each person rated them. Anyone can see the list; adding, rating and
+removing need a login. A token sent to `GET /api/pubs` must be valid (else `401`) and marks the
+caller's own rating with `mine` and their pubs with `deletable`.
+
+`POST /api/pubs` takes `{"name": 1..80, "address": ..200 | null, "lat", "lng", "osm_ref":
+"node|way|relation/<id>" | null}`; `osm_ref` is unique so the same OpenStreetMap pub can't be
+added twice. `PUT /api/pubs/{id}/rating` takes `{"scores": {"<category>": 1..5}, "note": ..280 |
+null}` with at least one of the categories `pint`, `vibe`, `value`, `staff`, `loos`; a second PUT
+replaces the caller's rating. Averages are worked out in the frontend.
+
+```
+Pub    = {id, name, address, lat, lng, osm_ref, added_by_name, deletable, created_at, ratings: [Rating]}
+Rating = {rater_name, scores, note, mine, updated_at}
 ```

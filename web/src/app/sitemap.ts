@@ -10,6 +10,7 @@ const STATIC = [
   "/calendar",
   "/gallery",
   "/rounds",
+  "/pubs",
   "/terms",
 ] as const;
 

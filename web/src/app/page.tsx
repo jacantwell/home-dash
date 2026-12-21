@@ -55,6 +55,13 @@ const ENTRIES = [
     description: "Whose round is it? Track who's bought one at the pub",
   },
   {
+    href: "/pubs",
+    name: "pubs/",
+    icon: "folder",
+    size: "-",
+    description: "Every pub we've been to, on a map and ranked",
+  },
+  {
     href: "/terms",
     name: "terms.html",
     icon: "document",

@@ -20,6 +20,7 @@ describe("Home page", () => {
     ["sprites/", "/sprites"],
     ["gallery/", "/gallery"],
     ["rounds/", "/rounds"],
+    ["pubs/", "/pubs"],
     ["terms.html", "/terms"],
   ])("lists %s pointing at %s", (name, href) => {
     render(<Page />);
