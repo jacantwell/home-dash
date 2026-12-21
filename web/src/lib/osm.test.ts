@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { distanceM } from "./pubs";
 import {
+  boxAround,
   LookupError,
   NOMINATIM_URL,
   nearbyPubs,
-  OVERPASS_URL,
+  OVERPASS_URLS,
   overpassQuery,
   parseNominatim,
   parseOverpass,
@@ -89,27 +91,79 @@ describe("parseNominatim", () => {
 });
 
 describe("nearbyPubs", () => {
-  it("POSTs an Overpass query and sorts by distance", async () => {
-    const fetchImpl = fakeFetch(200, overpassBody);
+  const [MAIN, MIRROR] = OVERPASS_URLS;
+  const nominatimPub = {
+    osm_type: "node",
+    osm_id: 9,
+    lat: "51.5",
+    lon: "-0.1",
+    name: "Fallback Tavern",
+    category: "amenity",
+    type: "pub",
+  };
+  type Answer = number | "html" | "offline" | unknown[] | Record<string, unknown>;
+
+  // Each host answers with a status, an HTML page, a network error, or a JSON body.
+  function hosts(answers: { main: Answer; mirror: Answer; nominatim: Answer }) {
+    return vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      const answer =
+        url === MAIN ? answers.main : url === MIRROR ? answers.mirror : answers.nominatim;
+      if (answer === "offline") throw new TypeError("offline");
+      if (answer === "html") return new Response("<html>error</html>", { status: 200 });
+      if (typeof answer === "number") return new Response("", { status: answer });
+      return new Response(JSON.stringify(answer), { status: 200 });
+    });
+  }
+
+  it("POSTs the Overpass query to every server and sorts by distance", async () => {
+    const fetchImpl = hosts({ main: overpassBody, mirror: overpassBody, nominatim: 500 });
     const result = await nearbyPubs(51.5, -0.1, fetchImpl);
 
     expect(result.map((c) => c.name)).toEqual(["Near Inn", "Far Arms"]);
-    const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe(OVERPASS_URL);
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual(OVERPASS_URLS);
+    const [, init] = fetchImpl.mock.calls[0];
     expect(init?.method).toBe("POST");
     expect(String(init?.body)).toContain(encodeURIComponent("around:250,51.5,-0.1"));
   });
 
-  it("throws a LookupError when Overpass fails", async () => {
-    await expect(nearbyPubs(51.5, -0.1, fakeFetch(504, {}))).rejects.toBeInstanceOf(LookupError);
+  it.each<[string, Answer, Answer]>([
+    ["main is down", 502, overpassBody],
+    ["main sends HTML", "html", overpassBody],
+    ["main is unreachable", "offline", overpassBody],
+    ["mirror is down", overpassBody, 504],
+    ["mirror sends HTML", overpassBody, "html"],
+  ])("uses whichever Overpass works when %s", async (_, main, mirror) => {
+    const result = await nearbyPubs(51.5, -0.1, hosts({ main, mirror, nominatim: 500 }));
+    expect(result.map((c) => c.name)).toEqual(["Near Inn", "Far Arms"]);
   });
 
-  it("throws a LookupError when the network does", async () => {
-    const fetchImpl = vi.fn<typeof fetch>(async () => {
-      throw new TypeError("offline");
-    });
+  it("falls back to a boxed Nominatim pub search when Overpass is down", async () => {
+    const fetchImpl = hosts({ main: 502, mirror: "html", nominatim: [nominatimPub] });
+    const result = await nearbyPubs(51.5, -0.1, fetchImpl);
+
+    expect(result.map((c) => c.name)).toEqual(["Fallback Tavern"]);
+    const url = new URL(String(fetchImpl.mock.calls.at(-1)?.[0]));
+    expect(`${url.origin}${url.pathname}`).toBe(NOMINATIM_URL);
+    expect(url.searchParams.get("q")).toBe("pub");
+    expect(url.searchParams.get("bounded")).toBe("1");
+    expect(url.searchParams.get("viewbox")).toBe(boxAround(51.5, -0.1));
+  });
+
+  it.each<[string, Answer]>([
+    ["errors", 503],
+    ["sends junk", { not: "a list" }],
+    ["is unreachable", "offline"],
+  ])("throws a LookupError when everything is down and Nominatim %s", async (_, nominatim) => {
+    const fetchImpl = hosts({ main: 502, mirror: "offline", nominatim });
     await expect(nearbyPubs(51.5, -0.1, fetchImpl)).rejects.toBeInstanceOf(LookupError);
   });
+});
+
+it("boxes roughly the radius around a point", () => {
+  const [left, top, right, bottom] = boxAround(51.5, -0.1, 250).split(",").map(Number);
+  expect(distanceM([51.5, left], [51.5, right])).toBeCloseTo(500, -1);
+  expect(distanceM([top, -0.1], [bottom, -0.1])).toBeCloseTo(500, -1);
 });
 
 describe("searchPubs", () => {
@@ -124,8 +178,13 @@ describe("searchPubs", () => {
     expect(url.searchParams.get("viewbox")).toBeTruthy();
   });
 
-  it("throws a LookupError on a bad status", async () => {
-    await expect(searchPubs("x", fakeFetch(429, {}))).rejects.toBeInstanceOf(LookupError);
+  it.each([
+    ["a bad status", new Response("{}", { status: 429 })],
+    ["an HTML page", new Response("<html>oops</html>", { status: 200 })],
+    ["not a list", new Response("{}", { status: 200 })],
+  ])("throws a LookupError on %s", async (_, response) => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => response);
+    await expect(searchPubs("x", fetchImpl)).rejects.toBeInstanceOf(LookupError);
   });
 });
 
