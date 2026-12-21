@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  createPub,
+  deletePub,
   displayName,
   ApiError,
   clampDuration,
@@ -12,10 +14,13 @@ import {
   getEtchState,
   listComments,
   listMessages,
+  listPubs,
   listSprites,
   type Message,
   paletteColor,
   postComment,
+  type Pub,
+  ratePub,
   saveSprite,
   sendMessage,
   type Sprite,
@@ -281,5 +286,70 @@ describe("displayName", () => {
     ["user_2BzdY4CpVa1QGRZHCTmukdWRl", "someone"],
   ])("%s -> %s", (input, expected) => {
     expect(displayName(input)).toBe(expected);
+  });
+});
+
+describe("pubs", () => {
+  const pub: Pub = {
+    id: "p1",
+    name: "The Mayflower",
+    address: null,
+    lat: 51.5,
+    lng: -0.05,
+    osm_ref: "node/1",
+    added_by_name: "Jasper",
+    deletable: true,
+    created_at: "2026-12-01T00:00:00Z",
+    ratings: [],
+  };
+
+  it.each([
+    ["anonymous", null, undefined],
+    ["signed in", "tok", "Bearer tok"],
+  ])("lists pubs %s", async (_, token, header) => {
+    const fetchImpl = fakeFetch(200, { pubs: [pub] });
+    expect(await listPubs(token, fetchImpl)).toEqual([pub]);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("/api/pubs");
+    expect((init?.headers as Record<string, string>).Authorization).toBe(header);
+  });
+
+  it.each([
+    [
+      "createPub",
+      () =>
+        createPub(
+          "tok",
+          { name: "The Mayflower", address: null, lat: 51.5, lng: -0.05, osm_ref: "node/1" },
+          fakeFetch(201, pub),
+        ),
+    ],
+    [
+      "ratePub",
+      () => ratePub("tok", "p1", { scores: { pint: 4 }, note: null }, fakeFetch(200, pub)),
+    ],
+  ])("%s returns the pub", async (_, call) => {
+    expect(await call()).toEqual(pub);
+  });
+
+  it("rates with PUT on the pub's rating", async () => {
+    const fetchImpl = fakeFetch(200, pub);
+    await ratePub("tok", "a b", { scores: { vibe: 5 }, note: "lush" }, fetchImpl);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("/api/pubs/a%20b/rating");
+    expect(init?.method).toBe("PUT");
+    expect(JSON.parse(String(init?.body))).toEqual({ scores: { vibe: 5 }, note: "lush" });
+  });
+
+  it("deletes on 204 and surfaces a 403", async () => {
+    const ok = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
+    await expect(deletePub("tok", "p1", ok)).resolves.toBeUndefined();
+    expect(ok.mock.calls[0][1]?.method).toBe("DELETE");
+
+    const denied = fakeFetch(403, { detail: "only whoever added a pub can remove it" });
+    await expect(deletePub("tok", "p1", denied)).rejects.toMatchObject({
+      status: 403,
+      message: "only whoever added a pub can remove it",
+    });
   });
 });
