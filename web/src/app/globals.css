@@ -1292,36 +1292,78 @@ ol.pc-log {
   font: 12px/1.4 var(--font-ui);
 }
 
-/* map pins: score badges, coloured by tier */
+/* map pins: pixel characters stood on a beermat, coloured by tier */
 .pub-pin-wrap {
   background: none;
   border: 0;
 }
 .pub-pin {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
+  --mat: #8a877c;
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+  transform-origin: 50% 100%;
+}
+.pub-pin::before {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 16px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: #8a877c;
+  background: var(--mat);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-  font: bold 12px/1 var(--font-ui);
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  content: "";
+}
+.pub-pin svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
 }
 .pub-pin[data-tier="low"] {
-  background: #c0392b;
+  --mat: #c0392b;
 }
 .pub-pin[data-tier="mid"] {
-  background: #d9a42e;
+  --mat: #d9a42e;
 }
 .pub-pin[data-tier="high"] {
-  background: #2fa83a;
+  --mat: #2fa83a;
 }
 .pub-pin[data-selected] {
-  outline: 3px solid var(--xp-frame);
-  transform: scale(1.2);
+  transform: scale(1.25);
+}
+.pub-pin[data-selected]::before {
+  border-color: var(--xp-frame);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pub-pin[data-selected] svg {
+    animation: pub-hop 0.45s ease-out 2;
+  }
+  @media (hover: hover) {
+    .pub-pin:not([data-selected]):hover svg {
+      animation: pub-wobble 0.5s ease-in-out infinite;
+    }
+  }
+}
+@keyframes pub-hop {
+  40% {
+    transform: translateY(-10px) scale(0.95, 1.08);
+  }
+  85% {
+    transform: scale(1.1, 0.9);
+  }
+}
+@keyframes pub-wobble {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
 }
 
 /* table */
