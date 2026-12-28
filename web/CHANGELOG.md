@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.36](https://github.com/jacantwell/home-dash/compare/v0.2.35...v0.2.36) (2026-12-28)
+
+
+### Features
+
+* **web:** count toilets half as much in pub scores ([#154](https://github.com/jacantwell/home-dash/issues/154)) ([7bf39eb](https://github.com/jacantwell/home-dash/commit/7bf39eb3c6576f9ee860c79312ed389b4083654c))
+
 ## [0.2.35](https://github.com/jacantwell/home-dash/compare/v0.2.34...v0.2.35) (2026-12-28)
 
 
