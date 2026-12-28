@@ -298,6 +298,10 @@ class InMemoryPubRepo:
     def delete(self, pub_id: UUID) -> None:
         self.pubs.pop(pub_id, None)
 
+    def set_icon(self, pub_id: UUID, icon: str) -> None:
+        if pub := self.pubs.get(pub_id):
+            self.pubs[pub_id] = pub.model_copy(update={"icon": icon})
+
     def rate(self, *, pub_id: UUID, clerk_user_id: str, **kwargs: Any) -> None:
         pub = self.pubs.get(pub_id)
         if pub is None:

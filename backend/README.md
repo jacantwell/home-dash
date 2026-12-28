@@ -80,6 +80,7 @@ Without an issuer the service still boots (`/api/healthz` works) and protected r
 | GET    | `/api/pubs`                               | optional                  | `200 {"pubs": [Pub]}` newest first                     |
 | POST   | `/api/pubs`                               | yes                       | `201 Pub`; `409` if that OSM pub is already there      |
 | PUT    | `/api/pubs/{id}/rating`                   | yes                       | `200 Pub`; sets (or replaces) the caller's rating      |
+| PUT    | `/api/pubs/{id}/icon`                     | yes                       | `200 Pub`; sets the pub's map icon for everyone       |
 | DELETE | `/api/pubs/{id}`                          | whoever added it          | `204`; its ratings go with it                          |
 
 POST body: `{"text": "1..200 chars after trim", "color": "#rrggbb" | null, "duration_s": 1..60 | null}`.
@@ -178,7 +179,10 @@ added twice. `PUT /api/pubs/{id}/rating` takes `{"scores": {"<category>": 1..5},
 null}` with at least one of the categories `aesthetic`, `beer`, `toilets`, `outside`, `staff`; a second PUT
 replaces the caller's rating. Averages are worked out in the frontend.
 
+`PUT /api/pubs/{id}/icon` takes `{"icon": "<name>"}`, one of `ICONS` in `api/pubs.py`. `icon` is `null`
+until someone picks one, and the frontend chooses.
+
 ```
-Pub    = {id, name, address, lat, lng, osm_ref, added_by_name, deletable, created_at, ratings: [Rating]}
+Pub    = {id, name, address, lat, lng, osm_ref, icon, added_by_name, deletable, created_at, ratings: [Rating]}
 Rating = {rater_name, scores, note, mine, updated_at}
 ```
