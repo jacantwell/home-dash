@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.34](https://github.com/jacantwell/home-dash/compare/v0.2.33...v0.2.34) (2026-12-28)
+
+
+### Features
+
+* **web:** score pubs out of ten in half points ([#150](https://github.com/jacantwell/home-dash/issues/150)) ([112df7c](https://github.com/jacantwell/home-dash/commit/112df7ce5df83eb8e4e1c15e6005ae0d40ab2e43))
+
 ## [0.2.33](https://github.com/jacantwell/home-dash/compare/v0.2.32...v0.2.33) (2026-12-28)
 
 
