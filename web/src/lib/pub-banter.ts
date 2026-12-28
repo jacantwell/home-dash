@@ -1,4 +1,4 @@
-import type { Category, Tier } from "./pubs";
+import type { Category } from "./pubs";
 
 // What each star count means, worst to best.
 export const VERDICTS: Record<Category, readonly [string, string, string, string, string]> = {
@@ -25,12 +25,4 @@ export const VERDICTS: Record<Category, readonly [string, string, string, string
     "Never going in",
   ],
   staff: ["Barred on sight", "Grunts only", "Friendly enough", "Knows my order", "They adopted me"],
-};
-
-// Said by the pub's character, depending on how it scored.
-export const GREETINGS: Record<Tier, string> = {
-  none: "Nobody's rated me yet. Rude.",
-  low: "Look, we've all had bad nights.",
-  mid: "Not bad. Not bad at all.",
-  high: "Absolute belter. Get a round in!",
 };

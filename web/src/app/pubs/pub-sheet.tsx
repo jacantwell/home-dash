@@ -6,8 +6,8 @@ import { type FormEvent, useId, useState } from "react";
 import { PixelIcon } from "@/components/pixel-icon";
 import { Button } from "@/components/xp";
 import { displayName, type Pub } from "@/lib/api";
-import { GREETINGS, VERDICTS } from "@/lib/pub-banter";
-import { pubSprite } from "@/lib/pub-sprites";
+import { VERDICTS } from "@/lib/pub-banter";
+import { pubSprite, type PubSprite } from "@/lib/pub-sprites";
 import {
   CATEGORIES,
   type Category,
@@ -18,10 +18,11 @@ import {
   pubScore,
   ratingScore,
   type Scores,
-  scoreTier,
   STARS,
 } from "@/lib/pubs";
 
+import { IconPicker } from "./icon-picker";
+import { PintScore } from "./pint-score";
 import { PubSpriteIcon } from "./pub-sprite";
 
 export function errorMessage(err: unknown): string {
@@ -34,13 +35,14 @@ interface PubSheetProps {
   signedIn: boolean;
   onClose: () => void;
   onRate: (scores: Scores, note: string | null) => Promise<void>;
+  onIcon: (icon: PubSprite) => Promise<void>;
   onDelete: () => Promise<void>;
 }
 
-export function PubSheet({ pub, signedIn, onClose, onRate, onDelete }: PubSheetProps) {
+export function PubSheet({ pub, signedIn, onClose, onRate, onIcon, onDelete }: PubSheetProps) {
   const titleId = useId();
   const score = pubScore(pub);
-  const tier = scoreTier(score);
+  const sprite = pubSprite(pub);
   const count = pub.ratings.length;
 
   return (
@@ -57,20 +59,28 @@ export function PubSheet({ pub, signedIn, onClose, onRate, onDelete }: PubSheetP
       <div className="pubs-sheet-body">
         <div className="pubs-wall">
           <div className="pubs-score">
-            <div className="pubs-sign">
-              <PubSpriteIcon name={pubSprite(pub)} size={64} />
+            {signedIn ? (
+              <IconPicker current={sprite} onPick={onIcon} />
+            ) : (
+              <div className="pubs-sign">
+                <PubSpriteIcon name={sprite} size={64} />
+              </div>
+            )}
+            <div className="pubs-about">
+              <p>{pub.address ?? "No address"}</p>
+              <p className="pubs-muted">added by {displayName(pub.added_by_name)}</p>
+              <a
+                className="xp-btn pubs-directions"
+                href={directionsUrl(pub)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Directions
+              </a>
             </div>
-            <div className="pubs-greeting">
-              <p className="pubs-bubble">{GREETINGS[tier]}</p>
-              <p className="pubs-muted">
-                {pub.address ?? "No address"} · added by {displayName(pub.added_by_name)}
-              </p>
-            </div>
-            <div className="pubs-beermat" data-tier={tier}>
-              <span className="pubs-score-big" data-testid="pub-score">
-                {formatScore(score)}
-              </span>
-              <span>{count === 0 ? "Not rated" : `${count} rating${count === 1 ? "" : "s"}`}</span>
+            <div className="pubs-score-side">
+              <PintScore score={score} />
+              {count === 0 ? "Not rated" : `${count} rating${count === 1 ? "" : "s"}`}
             </div>
           </div>
 
@@ -109,15 +119,6 @@ export function PubSheet({ pub, signedIn, onClose, onRate, onDelete }: PubSheetP
               </ul>
             </>
           )}
-
-          <a
-            className="xp-btn pubs-directions"
-            href={directionsUrl(pub)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Directions
-          </a>
         </div>
 
         <div className="pubs-bar">
@@ -172,10 +173,6 @@ function RatingForm({ pub, onRate }: Pick<PubSheetProps, "pub" | "onRate">) {
 
   return (
     <form className="pubs-rate" onSubmit={submit} aria-label="Your rating">
-      <h3>{mine ? "Your rating" : "Rate it"}</h3>
-      <p className="pubs-muted">
-        Skip anything you didn&apos;t try. Tap the same one again to clear.
-      </p>
       {CATEGORIES.map((c) => (
         <StarInput
           key={c.key}

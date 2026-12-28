@@ -518,6 +518,7 @@ export interface Pub {
   lat: number;
   lng: number;
   osm_ref: string | null;
+  icon: string | null;
   added_by_name: string;
   deletable: boolean;
   created_at: string;
@@ -556,6 +557,20 @@ export function ratePub(
     `/api/pubs/${encodeURIComponent(id)}/rating`,
     token,
     { method: "PUT", body: JSON.stringify(rating) },
+    fetchImpl,
+  );
+}
+
+export function setPubIcon(
+  token: string,
+  id: string,
+  icon: string,
+  fetchImpl?: FetchLike,
+): Promise<Pub> {
+  return request<Pub>(
+    `/api/pubs/${encodeURIComponent(id)}/icon`,
+    token,
+    { method: "PUT", body: JSON.stringify({ icon }) },
     fetchImpl,
   );
 }

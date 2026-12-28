@@ -12,6 +12,7 @@ import {
   type NewPub,
   type Pub,
   ratePub,
+  setPubIcon,
 } from "@/lib/api";
 import {
   CATEGORIES,
@@ -114,6 +115,10 @@ export function PubTracker({ authLoaded, signedIn, getToken }: PubTrackerProps) 
     upsert(await ratePub(await requireToken(), id, { scores, note }));
   }
 
+  async function changeIcon(id: string, icon: string) {
+    upsert(await setPubIcon(await requireToken(), id, icon));
+  }
+
   async function remove(id: string) {
     await deletePub(await requireToken(), id);
     setPubs((prev) => prev?.filter((p) => p.id !== id) ?? prev);
@@ -182,6 +187,7 @@ export function PubTracker({ authLoaded, signedIn, getToken }: PubTrackerProps) 
           signedIn={signedIn}
           onClose={() => setSelectedId(null)}
           onRate={(scores, note) => rate(selected.id, scores, note)}
+          onIcon={(icon) => changeIcon(selected.id, icon)}
           onDelete={() => remove(selected.id)}
         />
       )}
