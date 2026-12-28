@@ -160,6 +160,25 @@ describe("table", () => {
     expect(names()).toEqual(expected);
   });
 
+  it("sorts from a column header", async () => {
+    await renderLoaded();
+    await userEvent.click(screen.getByRole("button", { name: "Table" }));
+    const header = screen.getByRole("columnheader", { name: "Toilets" });
+    expect(header).not.toHaveAttribute("aria-sort");
+    await userEvent.click(within(header).getByRole("button"));
+    expect(header).toHaveAttribute("aria-sort", "descending");
+    expect(screen.getByRole("combobox")).toHaveValue("toilets");
+  });
+
+  it("keeps the columns in the same order whatever the sort", async () => {
+    await renderLoaded();
+    await userEvent.click(screen.getByRole("button", { name: "Table" }));
+    const headers = () => screen.getAllByRole("columnheader").map((th) => th.textContent);
+    const before = headers();
+    await userEvent.selectOptions(screen.getByRole("combobox"), "staff");
+    expect(headers()).toEqual(before);
+  });
+
   it("opens a pub from its row", async () => {
     await renderLoaded();
     await userEvent.click(screen.getByRole("button", { name: "Table" }));
