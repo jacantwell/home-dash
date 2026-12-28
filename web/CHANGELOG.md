@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.38](https://github.com/jacantwell/home-dash/compare/v0.2.37...v0.2.38) (2026-12-28)
+
+
+### Features
+
+* **api:** let only admins delete pubs ([#158](https://github.com/jacantwell/home-dash/issues/158)) ([ee2b087](https://github.com/jacantwell/home-dash/commit/ee2b087c57b944e67925b959afbd25c377e74ff3))
+
 ## [0.2.37](https://github.com/jacantwell/home-dash/compare/v0.2.36...v0.2.37) (2026-12-28)
 
 
