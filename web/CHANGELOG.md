@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.35](https://github.com/jacantwell/home-dash/compare/v0.2.34...v0.2.35) (2026-12-28)
+
+
+### Features
+
+* **web:** name accounts from an admin page ([#152](https://github.com/jacantwell/home-dash/issues/152)) ([ed65d63](https://github.com/jacantwell/home-dash/commit/ed65d63cc8f71baf65f1ddf0f7a1c8603830af41))
+
 ## [0.2.34](https://github.com/jacantwell/home-dash/compare/v0.2.33...v0.2.34) (2026-12-28)
 
 
