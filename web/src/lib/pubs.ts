@@ -13,7 +13,10 @@ export type Category = (typeof CATEGORIES)[number]["key"];
 export type Scores = Partial<Record<Category, number>>;
 export type SortKey = "score" | Category | "newest";
 
-export const STARS = 5;
+// Shared with backend/api/pubs.py.
+export const SCORE_MIN = 1;
+export const SCORE_MAX = 10;
+export const SCORE_STEP = 0.5;
 export const MAX_PUB_NAME_LENGTH = 80;
 export const MAX_PUB_NOTE_LENGTH = 280;
 export const LONDON: [number, number] = [51.5074, -0.1278];
@@ -72,8 +75,8 @@ export type Tier = "none" | "low" | "mid" | "high";
 
 export function scoreTier(score: number | null): Tier {
   if (score === null) return "none";
-  if (score < 2.5) return "low";
-  if (score < 3.75) return "mid";
+  if (score < 5) return "low";
+  if (score < 7.5) return "mid";
   return "high";
 }
 

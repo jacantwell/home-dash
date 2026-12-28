@@ -7,7 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field, StrictInt, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from api.auth import Claims, current_user, optional_user
 
@@ -30,13 +30,16 @@ Icon = Literal[
     "bell",
 ]
 ICONS: tuple[str, ...] = Icon.__args__
-STARS_MIN, STARS_MAX = 1, 5
+SCORE_MIN, SCORE_MAX, SCORE_STEP = 1, 10, 0.5
 NAME_MAX = 80
 ADDRESS_MAX = 200
 NOTE_MAX = 280
 OSM_REF_PATTERN = r"^(node|way|relation)/[0-9]+$"
 
-Stars = Annotated[StrictInt, Field(ge=STARS_MIN, le=STARS_MAX)]
+Score = Annotated[
+    float,
+    Field(strict=True, ge=SCORE_MIN, le=SCORE_MAX, multiple_of=SCORE_STEP, allow_inf_nan=False),
+]
 
 router = APIRouter(prefix="/api")
 
@@ -52,7 +55,7 @@ class RatingRow(BaseModel):
     pub_id: UUID
     clerk_user_id: str
     rater_name: str
-    scores: dict[str, int]
+    scores: dict[str, float]
     note: str | None
     updated_at: datetime
 
@@ -112,7 +115,7 @@ class PubRepo(Protocol):
         pub_id: UUID,
         clerk_user_id: str,
         rater_name: str,
-        scores: dict[str, int],
+        scores: dict[str, float],
         note: str | None,
     ) -> None: ...
 
@@ -171,7 +174,7 @@ class PostgresPubRepo:
         pub_id: UUID,
         clerk_user_id: str,
         rater_name: str,
-        scores: dict[str, int],
+        scores: dict[str, float],
         note: str | None,
     ) -> None:
         try:
@@ -227,12 +230,12 @@ class PubIn(BaseModel):
 
 
 class RatingIn(BaseModel):
-    scores: dict[Category, Stars]
+    scores: dict[Category, Score]
     note: str | None = None
 
     @field_validator("scores")
     @classmethod
-    def _not_empty(cls, value: dict[str, int]) -> dict[str, int]:
+    def _not_empty(cls, value: dict[str, float]) -> dict[str, float]:
         if not value:
             raise ValueError("rate at least one category")
         return value
@@ -252,7 +255,7 @@ class IconIn(BaseModel):
 
 class Rating(BaseModel):
     rater_name: str
-    scores: dict[str, int]
+    scores: dict[str, float]
     note: str | None
     mine: bool
     updated_at: datetime

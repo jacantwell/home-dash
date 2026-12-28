@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/nextjs";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -189,9 +189,11 @@ describe("pub sheet", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("saves my stars and note, and a re-tap clears a category", async () => {
+  it("saves my scores and note, and clears a category", async () => {
     const rated = pub("3", "Unrated Arms", {
-      ratings: [{ rater_name: "Me", scores: { beer: 4 }, note: "ok", mine: true, updated_at: "x" }],
+      ratings: [
+        { rater_name: "Me", scores: { beer: 7.5 }, note: "ok", mine: true, updated_at: "x" },
+      ],
     });
     await renderLoaded(undefined, (url, init) =>
       url === "/api/pubs/3/rating" && init?.method === "PUT" ? json(200, rated) : undefined,
@@ -200,16 +202,20 @@ describe("pub sheet", () => {
 
     const save = screen.getByRole("button", { name: "Save rating" });
     expect(save).toBeDisabled();
-    await userEvent.click(screen.getByRole("radio", { name: "Beer choice: 4 stars" }));
-    await userEvent.click(screen.getByRole("radio", { name: "Toilets: 2 stars" }));
-    await userEvent.click(screen.getByRole("radio", { name: "Toilets: 2 stars" }));
+    fireEvent.change(screen.getByRole("slider", { name: "Beer choice" }), {
+      target: { value: "7.5" },
+    });
+    // a tap on the resting thumb counts as a score
+    await userEvent.click(screen.getByRole("slider", { name: "Toilets" }));
+    expect(screen.getByText("5.5/10")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear Toilets" }));
     await userEvent.type(screen.getByRole("textbox"), "  ok  ");
     await userEvent.click(save);
 
     expect(await screen.findByText("Saved. Cheers!")).toBeInTheDocument();
     const [[, init]] = calls("PUT", "/api/pubs/3/rating");
     expect(init?.headers).toMatchObject({ Authorization: "Bearer test-token" });
-    expect(JSON.parse(String(init?.body))).toEqual({ scores: { beer: 4 }, note: "ok" });
+    expect(JSON.parse(String(init?.body))).toEqual({ scores: { beer: 7.5 }, note: "ok" });
     expect(screen.getByText("Me (you)")).toBeInTheDocument();
     expect(screen.getByText("3 pubs · 3 rated")).toBeInTheDocument();
   });
@@ -217,12 +223,12 @@ describe("pub sheet", () => {
   it("prefills my existing rating", async () => {
     const mine = pub("9", "Mine", {
       ratings: [
-        { rater_name: "Me", scores: { aesthetic: 3 }, note: "cosy", mine: true, updated_at: "x" },
+        { rater_name: "Me", scores: { aesthetic: 6.5 }, note: "cosy", mine: true, updated_at: "x" },
       ],
     });
     await renderLoaded([mine]);
     await userEvent.click(screen.getByRole("button", { name: "pin: Mine" }));
-    expect(screen.getByRole("radio", { name: "Aesthetic: 3 stars" })).toBeChecked();
+    expect(screen.getByRole("slider", { name: "Aesthetic" })).toHaveValue("6.5");
     expect(screen.getByRole("textbox")).toHaveValue("cosy");
   });
 

@@ -1,7 +1,7 @@
 import type { Category } from "./pubs";
 
-// What each star count means, worst to best.
-export const VERDICTS: Record<Category, readonly [string, string, string, string, string]> = {
+// Two points per verdict, worst to best.
+const VERDICTS: Record<Category, readonly [string, string, string, string, string]> = {
   aesthetic: [
     "Dentist's waiting room",
     "Needs a hoover",
@@ -26,3 +26,7 @@ export const VERDICTS: Record<Category, readonly [string, string, string, string
   ],
   staff: ["Barred on sight", "Grunts only", "Friendly enough", "Knows my order", "They adopted me"],
 };
+
+export function verdict(category: Category, score: number): string {
+  return VERDICTS[category][Math.ceil(score / 2) - 1];
+}

@@ -6,7 +6,7 @@ import { type FormEvent, useId, useState } from "react";
 import { PixelIcon } from "@/components/pixel-icon";
 import { Button } from "@/components/xp";
 import { displayName, type Pub } from "@/lib/api";
-import { VERDICTS } from "@/lib/pub-banter";
+import { verdict } from "@/lib/pub-banter";
 import { pubSprite, type PubSprite } from "@/lib/pub-sprites";
 import {
   CATEGORIES,
@@ -17,8 +17,10 @@ import {
   MAX_PUB_NOTE_LENGTH,
   pubScore,
   ratingScore,
+  SCORE_MAX,
+  SCORE_MIN,
+  SCORE_STEP,
   type Scores,
-  STARS,
 } from "@/lib/pubs";
 
 import { IconPicker } from "./icon-picker";
@@ -144,12 +146,12 @@ function RatingForm({ pub, onRate }: Pick<PubSheetProps, "pub" | "onRate">) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
-  function set(category: Category, stars: number | undefined) {
+  function set(category: Category, score: number | undefined) {
     setStatus(null);
     setScores((prev) => {
       const next = { ...prev };
-      if (stars === undefined) delete next[category];
-      else next[category] = stars;
+      if (score === undefined) delete next[category];
+      else next[category] = score;
       return next;
     });
   }
@@ -174,7 +176,7 @@ function RatingForm({ pub, onRate }: Pick<PubSheetProps, "pub" | "onRate">) {
   return (
     <form className="pubs-rate" onSubmit={submit} aria-label="Your rating">
       {CATEGORIES.map((c) => (
-        <StarInput
+        <ScoreInput
           key={c.key}
           category={c.key}
           label={c.label}
@@ -208,39 +210,47 @@ function RatingForm({ pub, onRate }: Pick<PubSheetProps, "pub" | "onRate">) {
   );
 }
 
-interface StarInputProps {
+interface ScoreInputProps {
   category: Category;
   label: string;
   value: number | undefined;
   onChange: (value: number | undefined) => void;
 }
 
-function StarInput({ category, label, value, onChange }: StarInputProps) {
-  const labelId = useId();
+function ScoreInput({ category, label, value, onChange }: ScoreInputProps) {
+  const id = useId();
+  const rated = value !== undefined;
   return (
-    <div className="pubs-star-row">
-      <div>
-        <b id={labelId}>{label}</b>
-        <div className="pubs-verdict">
-          {value === undefined ? "Didn't try it" : VERDICTS[category][value - 1]}
-        </div>
+    <div className="pubs-slider-row" data-rated={rated ? "" : undefined}>
+      <PubSpriteIcon name={category} size={32} />
+      <div className="pubs-slider-label">
+        <label htmlFor={id}>{label}</label>
+        <div className="pubs-verdict">{rated ? verdict(category, value) : "Didn't try it"}</div>
       </div>
-      <div role="radiogroup" aria-labelledby={labelId} className="pubs-stars">
-        {Array.from({ length: STARS }, (_, i) => i + 1).map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={value === n}
-            aria-label={`${label}: ${n} star${n === 1 ? "" : "s"}`}
-            className="pubs-star"
-            data-on={value !== undefined && n <= value ? "" : undefined}
-            onClick={() => onChange(value === n ? undefined : n)}
-          >
-            <PubSpriteIcon name={category} size={32} />
-          </button>
-        ))}
-      </div>
+      <output htmlFor={id} className="pubs-slider-value">
+        {rated ? `${value}/${SCORE_MAX}` : "–"}
+      </output>
+      <Button
+        aria-label={`Clear ${label}`}
+        className="pubs-slider-clear"
+        disabled={!rated}
+        onClick={() => onChange(undefined)}
+      >
+        Clear
+      </Button>
+      <input
+        id={id}
+        type="range"
+        className="pubs-slider"
+        min={SCORE_MIN}
+        max={SCORE_MAX}
+        step={SCORE_STEP}
+        value={value ?? (SCORE_MIN + SCORE_MAX) / 2}
+        aria-valuetext={rated ? `${value} out of ${SCORE_MAX}` : "Not rated"}
+        onChange={(e) => onChange(Number(e.target.value))}
+        // Tapping the thumb where it already sits fires no change event.
+        onClick={(e) => onChange(Number(e.currentTarget.value))}
+      />
     </div>
   );
 }

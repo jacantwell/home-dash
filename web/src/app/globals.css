@@ -1698,41 +1698,42 @@ button.pubs-sign:focus-visible {
 }
 
 /* rating input: big enough for a thumb after a few pints */
-.pubs-star-row {
-  display: flex;
+.pubs-slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 0 8px;
   padding: 4px 0;
+}
+.pubs-slider-label {
+  min-width: 0;
+  font-weight: bold;
 }
 .pubs-verdict {
   font-size: 12px;
+  font-weight: normal;
   font-style: italic;
   color: #ffe28a;
 }
-.pubs-stars {
-  display: flex;
-  flex: none;
+.pubs-slider-value {
+  font-size: 18px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: #ffe28a;
 }
-.pubs-star {
-  display: grid;
-  width: 44px;
+.pubs-slider {
+  grid-column: 1 / -1;
+  width: 100%;
   height: 44px;
-  place-items: center;
-  border: 0;
-  background: none;
+  margin: 0;
+  accent-color: #e09a1a;
   cursor: pointer;
-  touch-action: manipulation;
 }
-.pubs-star .pubs-sprite {
-  filter: grayscale(1) brightness(0.8);
-  opacity: 0.4;
+.pubs-slider-row:not([data-rated]) :is(.pubs-sprite, .pubs-slider) {
+  filter: grayscale(1);
+  opacity: 0.5;
 }
-.pubs-star[data-on] .pubs-sprite {
-  filter: none;
-  opacity: 1;
-}
-.pubs-star:focus-visible {
+.pubs-slider:focus-visible {
   outline: 2px dotted var(--cream);
   outline-offset: -3px;
 }
@@ -1744,9 +1745,6 @@ button.pubs-sign:focus-visible {
     transform-box: view-box;
     transform-origin: 0 24px;
     animation: pub-pour 0.9s ease-out;
-  }
-  .pubs-star[data-on] .pubs-sprite {
-    animation: pub-pop 0.25s ease-out;
   }
 }
 @keyframes pub-swing {
@@ -1766,11 +1764,6 @@ button.pubs-sign:focus-visible {
 @keyframes pub-pour {
   0% {
     transform: scaleY(0);
-  }
-}
-@keyframes pub-pop {
-  50% {
-    transform: scale(1.25) rotate(-8deg);
   }
 }
 .pubs-note-field {

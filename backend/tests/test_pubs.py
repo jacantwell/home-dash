@@ -16,7 +16,7 @@ Headers = Callable[[str], dict[str, str]]
 URL = "/api/pubs"
 ME, HER = "user_me", "user_her"
 PUB = {"name": "The Prospect of Whitby", "lat": 51.507, "lng": -0.051, "osm_ref": "node/123"}
-SCORES = {"beer": 4, "aesthetic": 5}
+SCORES = {"beer": 7.5, "aesthetic": 10}
 
 
 @pytest.fixture
@@ -166,11 +166,11 @@ def test_rating_again_replaces_mine_and_keeps_hers(
 
 
 @pytest.mark.parametrize("category", CATEGORIES)
-@pytest.mark.parametrize("stars", [1, 5])
+@pytest.mark.parametrize("score", [1, 7.5, 10])
 def test_rate_accepts_every_category(
-    client: TestClient, as_user: Headers, repo: InMemoryPubRepo, category: str, stars: int
+    client: TestClient, as_user: Headers, repo: InMemoryPubRepo, category: str, score: float
 ) -> None:
-    body = {"scores": {category: stars}}
+    body = {"scores": {category: score}}
     assert client.put(_rating_url(_pub(repo)), json=body, headers=as_user()).status_code == 200
 
 
@@ -179,11 +179,11 @@ def test_rate_accepts_every_category(
     [
         pytest.param({}, id="no-scores"),
         pytest.param({"scores": {}}, id="empty-scores"),
-        pytest.param({"scores": {"beer": 0}}, id="zero-stars"),
-        pytest.param({"scores": {"beer": 6}}, id="six-stars"),
-        pytest.param({"scores": {"beer": 3.5}}, id="half-star"),
-        pytest.param({"scores": {"beer": "4"}}, id="string-stars"),
-        pytest.param({"scores": {"beer": True}}, id="bool-stars"),
+        pytest.param({"scores": {"beer": 0.5}}, id="too-low"),
+        pytest.param({"scores": {"beer": 10.5}}, id="too-high"),
+        pytest.param({"scores": {"beer": 7.25}}, id="quarter-point"),
+        pytest.param({"scores": {"beer": "4"}}, id="string-score"),
+        pytest.param({"scores": {"beer": True}}, id="bool-score"),
         pytest.param({"scores": {"crisps": 4}}, id="unknown-category"),
         pytest.param({"scores": {"pint": 4}}, id="retired-category"),
         pytest.param({"scores": SCORES, "note": "x" * (NOTE_MAX + 1)}, id="long-note"),
