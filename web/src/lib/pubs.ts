@@ -9,6 +9,9 @@ export const CATEGORIES = [
   { key: "staff", label: "Staff" },
 ] as const;
 
+// How much a category counts towards the overall score; 1 unless listed.
+const WEIGHTS: Partial<Record<Category, number>> = { toilets: 0.5 };
+
 export type Category = (typeof CATEGORIES)[number]["key"];
 export type Scores = Partial<Record<Category, number>>;
 export type SortKey = "score" | Category | "newest";
@@ -26,13 +29,18 @@ function mean(values: number[]): number | null {
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-function known(scores: Record<string, number>): number[] {
-  return CATEGORIES.map((c) => scores[c.key]).filter((v): v is number => typeof v === "number");
-}
-
-// One person's score: the mean of the categories they filled in.
+// One person's score: the weighted mean of the categories they filled in.
 export function ratingScore(scores: Record<string, number>): number | null {
-  return mean(known(scores));
+  let sum = 0;
+  let total = 0;
+  for (const { key } of CATEGORIES) {
+    const score = scores[key];
+    if (typeof score !== "number") continue;
+    const weight = WEIGHTS[key] ?? 1;
+    sum += score * weight;
+    total += weight;
+  }
+  return total === 0 ? null : sum / total;
 }
 
 // The pub's score: every person counts once, however many categories they rated.

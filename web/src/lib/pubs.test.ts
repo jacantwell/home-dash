@@ -38,7 +38,10 @@ function pub(name: string, ratings: Record<string, number>[] = [], created = "20
 describe("ratingScore", () => {
   it.each([
     [{ beer: 4, aesthetic: 2 }, 3],
+    // toilets count half, but still stand alone
     [{ toilets: 1 }, 1],
+    [{ beer: 9, toilets: 3 }, 7],
+    [{ beer: 10, aesthetic: 10, outside: 10, staff: 10, toilets: 1 }, 9],
     [{}, null],
     [{ beer: 5, crisps: 1 }, 5],
   ])("%j -> %s", (scores, expected) => {
