@@ -18,8 +18,15 @@ USER_ID_PATTERN = r"^user_[A-Za-z0-9]+$"
 router = APIRouter(prefix="/api/admin")
 
 
-def require_admin(request: Request, claims: Annotated[Claims, Depends(current_user)]) -> Claims:
-    if claims["sub"] not in request.app.state.settings.admins:
+def get_admins(request: Request) -> frozenset[str]:
+    return request.app.state.settings.admins
+
+
+def require_admin(
+    claims: Annotated[Claims, Depends(current_user)],
+    admins: Annotated[frozenset[str], Depends(get_admins)],
+) -> Claims:
+    if claims["sub"] not in admins:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "admins only")
     return claims
 

@@ -9,6 +9,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator
 
+from api.accounts import get_admins, require_admin
 from api.auth import Claims, current_user, optional_user
 
 # Shared with web/src/lib/pubs.ts.
@@ -287,7 +288,7 @@ def _name(claims: Claims) -> str:
     return str(claims.get("name") or "")
 
 
-def _pub_out(row: PubRow, sub: str | None) -> Pub:
+def _pub_out(row: PubRow, sub: str | None, admins: frozenset[str]) -> Pub:
     ratings = [
         Rating(
             rater_name=r.rater_name,
@@ -300,7 +301,7 @@ def _pub_out(row: PubRow, sub: str | None) -> Pub:
     ]
     return Pub(
         **row.model_dump(exclude={"clerk_user_id", "ratings"}),
-        deletable=row.clerk_user_id == sub,
+        deletable=sub in admins,
         ratings=ratings,
     )
 
@@ -317,9 +318,10 @@ def _get_or_404(repo: PubRepo, pub_id: UUID) -> PubRow:
 def list_pubs(
     claims: Annotated[Claims | None, Depends(optional_user)],
     repo: Annotated[PubRepo, Depends(get_pub_repo)],
+    admins: Annotated[frozenset[str], Depends(get_admins)],
 ) -> PubList:
     sub = claims["sub"] if claims else None
-    return PubList(pubs=[_pub_out(row, sub) for row in repo.list()])
+    return PubList(pubs=[_pub_out(row, sub, admins) for row in repo.list()])
 
 
 @router.post("/pubs", response_model=Pub, status_code=status.HTTP_201_CREATED)
@@ -327,6 +329,7 @@ def create_pub(
     body: PubIn,
     claims: Annotated[Claims, Depends(current_user)],
     repo: Annotated[PubRepo, Depends(get_pub_repo)],
+    admins: Annotated[frozenset[str], Depends(get_admins)],
 ) -> Pub:
     try:
         row = repo.create(
@@ -342,7 +345,7 @@ def create_pub(
         raise HTTPException(
             status.HTTP_409_CONFLICT, f"{body.name} is already on the map"
         ) from None
-    return _pub_out(row, claims["sub"])
+    return _pub_out(row, claims["sub"], admins)
 
 
 @router.put("/pubs/{pub_id}/rating", response_model=Pub)
@@ -351,6 +354,7 @@ def rate_pub(
     body: RatingIn,
     claims: Annotated[Claims, Depends(current_user)],
     repo: Annotated[PubRepo, Depends(get_pub_repo)],
+    admins: Annotated[frozenset[str], Depends(get_admins)],
 ) -> Pub:
     _get_or_404(repo, pub_id)
     try:
@@ -363,7 +367,7 @@ def rate_pub(
         )
     except PubNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "pub not found") from None
-    return _pub_out(_get_or_404(repo, pub_id), claims["sub"])
+    return _pub_out(_get_or_404(repo, pub_id), claims["sub"], admins)
 
 
 @router.put("/pubs/{pub_id}/icon", response_model=Pub)
@@ -372,19 +376,18 @@ def set_pub_icon(
     body: IconIn,
     claims: Annotated[Claims, Depends(current_user)],
     repo: Annotated[PubRepo, Depends(get_pub_repo)],
+    admins: Annotated[frozenset[str], Depends(get_admins)],
 ) -> Pub:
     repo.set_icon(pub_id, body.icon)
-    return _pub_out(_get_or_404(repo, pub_id), claims["sub"])
+    return _pub_out(_get_or_404(repo, pub_id), claims["sub"], admins)
 
 
 @router.delete("/pubs/{pub_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_pub(
     pub_id: UUID,
-    claims: Annotated[Claims, Depends(current_user)],
+    claims: Annotated[Claims, Depends(require_admin)],
     repo: Annotated[PubRepo, Depends(get_pub_repo)],
 ) -> Response:
-    row = _get_or_404(repo, pub_id)
-    if row.clerk_user_id != claims["sub"]:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "only whoever added a pub can remove it")
+    _get_or_404(repo, pub_id)
     repo.delete(pub_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

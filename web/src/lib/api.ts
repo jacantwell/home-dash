@@ -502,7 +502,7 @@ export async function postToS3(
 }
 
 // Pubs: a public map of pubs, each signed-in person rates any of the categories in
-// lib/pubs.ts 1-10. `mine`/`deletable` are only ever true when a token was sent.
+// lib/pubs.ts 1-10. `mine` needs a token; `deletable` is only true for admins.
 export interface PubRating {
   rater_name: string;
   scores: Record<string, number>;

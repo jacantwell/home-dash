@@ -14,7 +14,7 @@ from tests.fakes import InMemoryPubRepo
 Headers = Callable[[str], dict[str, str]]
 
 URL = "/api/pubs"
-ME, HER = "user_me", "user_her"
+ME, HER, ADMIN = "user_me", "user_her", "user_admin"
 PUB = {"name": "The Prospect of Whitby", "lat": 51.507, "lng": -0.051, "osm_ref": "node/123"}
 SCORES = {"beer": 7.5, "aesthetic": 10}
 
@@ -26,7 +26,7 @@ def repo() -> InMemoryPubRepo:
 
 @pytest.fixture
 def client(settings: Settings, verifier: ClerkVerifier, repo: InMemoryPubRepo) -> TestClient:
-    app = create_app(settings, verifier=verifier)
+    app = create_app(settings.model_copy(update={"admin_user_ids": ADMIN}), verifier=verifier)
     app.dependency_overrides[get_pub_repo] = lambda: repo
     return TestClient(app)
 
@@ -94,7 +94,7 @@ def test_create_returns_the_pub(client: TestClient, as_user: Headers) -> None:
     assert pub["name"] == "The Prospect of Whitby"
     assert pub["address"] == "57 Wapping Wall"
     assert pub["added_by_name"] == "me"
-    assert pub["deletable"] is True
+    assert pub["deletable"] is False
     assert pub["ratings"] == []
     assert "clerk_user_id" not in pub
 
@@ -244,7 +244,8 @@ def test_list_newest_first(client: TestClient, repo: InMemoryPubRepo) -> None:
     ("caller", "mine", "deletable"),
     [
         pytest.param(None, False, False, id="anonymous"),
-        pytest.param(ME, True, True, id="owner"),
+        pytest.param(ME, True, False, id="owner"),
+        pytest.param(ADMIN, False, True, id="admin"),
         pytest.param(HER, False, False, id="someone-else"),
     ],
 )
@@ -267,19 +268,22 @@ def test_list_flags_depend_on_caller(
 # --- delete -----------------------------------------------------------------------
 
 
-def test_owner_can_delete(client: TestClient, as_user: Headers, repo: InMemoryPubRepo) -> None:
-    pub_id = _pub(repo, owner=ME)
-    assert client.delete(f"{URL}/{pub_id}", headers=as_user()).status_code == 204
-    assert repo.pubs == {}
-
-
-def test_someone_else_cannot_delete(
+def test_admin_can_delete_any_pub(
     client: TestClient, as_user: Headers, repo: InMemoryPubRepo
 ) -> None:
     pub_id = _pub(repo, owner=ME)
-    assert client.delete(f"{URL}/{pub_id}", headers=as_user(HER)).status_code == 403
+    assert client.delete(f"{URL}/{pub_id}", headers=as_user(ADMIN)).status_code == 204
+    assert repo.pubs == {}
+
+
+@pytest.mark.parametrize("caller", [ME, HER])
+def test_non_admin_cannot_delete(
+    client: TestClient, as_user: Headers, repo: InMemoryPubRepo, caller: str
+) -> None:
+    pub_id = _pub(repo, owner=ME)
+    assert client.delete(f"{URL}/{pub_id}", headers=as_user(caller)).status_code == 403
     assert pub_id in repo.pubs
 
 
 def test_delete_missing_is_404(client: TestClient, as_user: Headers) -> None:
-    assert client.delete(f"{URL}/{uuid4()}", headers=as_user()).status_code == 404
+    assert client.delete(f"{URL}/{uuid4()}", headers=as_user(ADMIN)).status_code == 404
