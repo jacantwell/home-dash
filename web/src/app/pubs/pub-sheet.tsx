@@ -6,6 +6,8 @@ import { type FormEvent, useId, useState } from "react";
 import { PixelIcon } from "@/components/pixel-icon";
 import { Button } from "@/components/xp";
 import { displayName, type Pub } from "@/lib/api";
+import { GREETINGS, VERDICTS } from "@/lib/pub-banter";
+import { pubSprite } from "@/lib/pub-sprites";
 import {
   CATEGORIES,
   type Category,
@@ -16,9 +18,11 @@ import {
   pubScore,
   ratingScore,
   type Scores,
+  scoreTier,
   STARS,
-  starString,
 } from "@/lib/pubs";
+
+import { PubSpriteIcon } from "./pub-sprite";
 
 export function errorMessage(err: unknown): string {
   if (err instanceof Error) return err.message;
@@ -36,6 +40,7 @@ interface PubSheetProps {
 export function PubSheet({ pub, signedIn, onClose, onRate, onDelete }: PubSheetProps) {
   const titleId = useId();
   const score = pubScore(pub);
+  const tier = scoreTier(score);
   const count = pub.ratings.length;
 
   return (
@@ -50,19 +55,61 @@ export function PubSheet({ pub, signedIn, onClose, onRate, onDelete }: PubSheetP
         </button>
       </div>
       <div className="pubs-sheet-body">
-        <p className="pubs-muted">
-          {pub.address ?? "No address"} · added by {displayName(pub.added_by_name)}
-        </p>
+        <div className="pubs-wall">
+          <div className="pubs-score">
+            <div className="pubs-sign">
+              <PubSpriteIcon name={pubSprite(pub)} size={64} />
+            </div>
+            <div className="pubs-greeting">
+              <p className="pubs-bubble">{GREETINGS[tier]}</p>
+              <p className="pubs-muted">
+                {pub.address ?? "No address"} · added by {displayName(pub.added_by_name)}
+              </p>
+            </div>
+            <div className="pubs-beermat" data-tier={tier}>
+              <span className="pubs-score-big" data-testid="pub-score">
+                {formatScore(score)}
+              </span>
+              <span>{count === 0 ? "Not rated" : `${count} rating${count === 1 ? "" : "s"}`}</span>
+            </div>
+          </div>
 
-        <div className="pubs-score">
-          <span className="pubs-score-big" data-testid="pub-score">
-            {formatScore(score)}
-          </span>
-          <span>
-            <span aria-hidden>{score === null ? "" : starString(score)}</span>
-            <br />
-            {count === 0 ? "Not rated yet" : `${count} rating${count === 1 ? "" : "s"}`}
-          </span>
+          {count > 0 && (
+            <>
+              <dl className="pubs-cats">
+                {CATEGORIES.map((c) => (
+                  <div key={c.key}>
+                    <PubSpriteIcon name={c.key} size={32} />
+                    <dt>{c.label}</dt>
+                    <dd>{formatScore(categoryScore(pub, c.key))}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ul className="pubs-ratings">
+                {pub.ratings.map((r) => (
+                  <li key={`${r.rater_name}-${r.updated_at}`}>
+                    <div className="pubs-tab-head">
+                      <b>
+                        {displayName(r.rater_name)}
+                        {r.mine && " (you)"}
+                      </b>
+                      <b>{formatScore(ratingScore(r.scores))}</b>
+                    </div>
+                    <div className="pubs-tab-scores">
+                      {CATEGORIES.filter((c) => r.scores[c.key]).map((c) => (
+                        <span key={c.key} role="img" aria-label={`${c.label} ${r.scores[c.key]}`}>
+                          <PubSpriteIcon name={c.key} size={16} />
+                          {r.scores[c.key]}
+                        </span>
+                      ))}
+                    </div>
+                    {r.note && <q className="pubs-note">{r.note}</q>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
           <a
             className="xp-btn pubs-directions"
             href={directionsUrl(pub)}
@@ -73,49 +120,17 @@ export function PubSheet({ pub, signedIn, onClose, onRate, onDelete }: PubSheetP
           </a>
         </div>
 
-        {count > 0 && (
-          <>
-            <dl className="pubs-cats">
-              {CATEGORIES.map((c) => (
-                <div key={c.key}>
-                  <dt>{c.label}</dt>
-                  <dd>{formatScore(categoryScore(pub, c.key))}</dd>
-                </div>
-              ))}
-            </dl>
-            <ul className="pubs-ratings">
-              {pub.ratings.map((r) => (
-                <li key={`${r.rater_name}-${r.updated_at}`}>
-                  <b>
-                    {displayName(r.rater_name)}
-                    {r.mine && " (you)"}
-                  </b>{" "}
-                  {formatScore(ratingScore(r.scores))}
-                  <span className="pubs-muted">
-                    {" "}
-                    ·{" "}
-                    {CATEGORIES.filter((c) => r.scores[c.key])
-                      .map((c) => `${c.label} ${r.scores[c.key]}`)
-                      .join(", ")}
-                  </span>
-                  {r.note && <q className="pubs-note">{r.note}</q>}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {signedIn ? (
-          <RatingForm pub={pub} onRate={onRate} />
-        ) : (
-          <p>
+        <div className="pubs-bar">
+          {signedIn ? (
+            <RatingForm pub={pub} onRate={onRate} />
+          ) : (
             <SignInButton mode="redirect">
               <Button className="default">Sign in to rate</Button>
             </SignInButton>
-          </p>
-        )}
+          )}
 
-        {pub.deletable && <RemovePub onDelete={onDelete} />}
+          {pub.deletable && <RemovePub onDelete={onDelete} />}
+        </div>
       </div>
     </section>
   );
@@ -158,10 +173,13 @@ function RatingForm({ pub, onRate }: Pick<PubSheetProps, "pub" | "onRate">) {
   return (
     <form className="pubs-rate" onSubmit={submit} aria-label="Your rating">
       <h3>{mine ? "Your rating" : "Rate it"}</h3>
-      <p className="pubs-muted">Skip anything you didn&apos;t try. Tap a star again to clear.</p>
+      <p className="pubs-muted">
+        Skip anything you didn&apos;t try. Tap the same one again to clear.
+      </p>
       {CATEGORIES.map((c) => (
         <StarInput
           key={c.key}
+          category={c.key}
           label={c.label}
           value={scores[c.key]}
           onChange={(v) => set(c.key, v)}
@@ -194,16 +212,22 @@ function RatingForm({ pub, onRate }: Pick<PubSheetProps, "pub" | "onRate">) {
 }
 
 interface StarInputProps {
+  category: Category;
   label: string;
   value: number | undefined;
   onChange: (value: number | undefined) => void;
 }
 
-function StarInput({ label, value, onChange }: StarInputProps) {
+function StarInput({ category, label, value, onChange }: StarInputProps) {
   const labelId = useId();
   return (
     <div className="pubs-star-row">
-      <span id={labelId}>{label}</span>
+      <div>
+        <b id={labelId}>{label}</b>
+        <div className="pubs-verdict">
+          {value === undefined ? "Didn't try it" : VERDICTS[category][value - 1]}
+        </div>
+      </div>
       <div role="radiogroup" aria-labelledby={labelId} className="pubs-stars">
         {Array.from({ length: STARS }, (_, i) => i + 1).map((n) => (
           <button
@@ -216,7 +240,7 @@ function StarInput({ label, value, onChange }: StarInputProps) {
             data-on={value !== undefined && n <= value ? "" : undefined}
             onClick={() => onChange(value === n ? undefined : n)}
           >
-            ★
+            <PubSpriteIcon name={category} size={32} />
           </button>
         ))}
       </div>

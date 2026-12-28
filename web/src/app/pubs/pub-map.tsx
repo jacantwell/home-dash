@@ -6,13 +6,14 @@ import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
 
 import type { Pub } from "@/lib/api";
-import { formatScore, LONDON, pubScore, scoreTier } from "@/lib/pubs";
+import { pubSprite, spriteSvg } from "@/lib/pub-sprites";
+import { LONDON, pubScore, scoreTier } from "@/lib/pubs";
 
 type L = typeof Leaflet;
 
 const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const PIN = 34;
+const PIN = 48;
 
 interface PubMapProps {
   pubs: Pub[];
@@ -60,12 +61,11 @@ export function PubMap({ pubs, selectedId, onSelect }: PubMapProps) {
     group.clearLayers();
     for (const pub of pubs) {
       const selected = pub.id === selectedId;
-      const score = pubScore(pub);
       const icon = leaflet.divIcon({
         className: "pub-pin-wrap",
-        html: `<span class="pub-pin" data-tier="${scoreTier(score)}"${selected ? " data-selected" : ""}>${formatScore(score)}</span>`,
+        html: `<span class="pub-pin" data-tier="${scoreTier(pubScore(pub))}"${selected ? " data-selected" : ""}>${spriteSvg(pubSprite(pub))}</span>`,
         iconSize: [PIN, PIN],
-        iconAnchor: [PIN / 2, PIN / 2],
+        iconAnchor: [PIN / 2, PIN],
       });
       leaflet
         .marker([pub.lat, pub.lng], {
