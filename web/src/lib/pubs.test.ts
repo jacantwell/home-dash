@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Pub, PubRating } from "./api";
+import { verdict } from "./pub-banter";
 import {
   categoryScore,
   directionsUrl,
@@ -95,10 +96,10 @@ describe("formatting", () => {
   it.each([
     [null, "–", "none"],
     [1, "1.0", "low"],
-    [2.49, "2.5", "low"],
-    [2.5, "2.5", "mid"],
-    [3.75, "3.8", "high"],
-    [5, "5.0", "high"],
+    [4.99, "5.0", "low"],
+    [5, "5.0", "mid"],
+    [7.5, "7.5", "high"],
+    [10, "10.0", "high"],
   ] as const)("score %s", (score, text, tier) => {
     expect(formatScore(score)).toBe(text);
     expect(scoreTier(score)).toBe(tier);
@@ -111,6 +112,19 @@ describe("formatting", () => {
     [2345, "2.3 km"],
   ])("distance %s", (m, expected) => {
     expect(formatDistance(m)).toBe(expected);
+  });
+});
+
+describe("verdict", () => {
+  it.each([
+    [1, "Warm tap water"],
+    [2, "Warm tap water"],
+    [2.5, "Two sad lagers"],
+    [8, "Spoilt for choice"],
+    [8.5, "Hop heaven"],
+    [10, "Hop heaven"],
+  ])("beer %s", (score, expected) => {
+    expect(verdict("beer", score)).toBe(expected);
   });
 });
 

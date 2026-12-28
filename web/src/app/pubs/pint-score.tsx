@@ -1,11 +1,11 @@
-import { formatScore, STARS } from "@/lib/pubs";
+import { formatScore, SCORE_MAX } from "@/lib/pubs";
 
 const BASE = 24;
 const FULL = 19;
 
 // A pint that's as full as the pub is good.
 export function PintScore({ score }: { score: number | null }) {
-  const level = score === null ? 0 : Math.round((score / STARS) * FULL);
+  const level = score === null ? 0 : Math.round((score / SCORE_MAX) * FULL);
   const top = BASE - level;
   return (
     <div className="pubs-pint">
