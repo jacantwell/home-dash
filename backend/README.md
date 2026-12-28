@@ -83,7 +83,7 @@ Without an issuer the service still boots (`/api/healthz` works) and protected r
 | POST   | `/api/pubs`                               | yes                       | `201 Pub`; `409` if that OSM pub is already there      |
 | PUT    | `/api/pubs/{id}/rating`                   | yes                       | `200 Pub`; sets (or replaces) the caller's rating      |
 | PUT    | `/api/pubs/{id}/icon`                     | yes                       | `200 Pub`; sets the pub's map icon for everyone        |
-| DELETE | `/api/pubs/{id}`                          | whoever added it          | `204`; its ratings go with it                          |
+| DELETE | `/api/pubs/{id}`                          | admin                     | `204`; its ratings go with it                          |
 
 POST body: `{"text": "1..200 chars after trim", "color": "#rrggbb" | null, "duration_s": 1..60 | null}`.
 `duration_s` is how many seconds the board shows it for (scrolling text loops until it elapses);
@@ -179,7 +179,7 @@ account as `{"accounts": [{id, email, clerk_name, name}]}`. `PUT /api/admin/acco
 
 A map of pubs and how each person rated them. Anyone can see the list; adding, rating and
 removing need a login. A token sent to `GET /api/pubs` must be valid (else `401`) and marks the
-caller's own rating with `mine` and their pubs with `deletable`.
+caller's own rating with `mine`. `deletable` is true on every pub for ids in `ADMIN_USER_IDS`.
 
 `POST /api/pubs` takes `{"name": 1..80, "address": ..200 | null, "lat", "lng", "osm_ref":
 "node|way|relation/<id>" | null}`; `osm_ref` is unique so the same OpenStreetMap pub can't be
