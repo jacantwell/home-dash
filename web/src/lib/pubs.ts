@@ -77,11 +77,6 @@ export function scoreTier(score: number | null): Tier {
   return "high";
 }
 
-export function starString(stars: number): string {
-  const full = Math.max(0, Math.min(STARS, Math.round(stars)));
-  return "★".repeat(full) + "☆".repeat(STARS - full);
-}
-
 const EARTH_RADIUS_M = 6_371_000;
 
 export function distanceM(a: [number, number], b: [number, number]): number {

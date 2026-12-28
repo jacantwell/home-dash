@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { PUB_SPRITES, type PubSprite, pubSprite, spriteSvg } from "./pub-sprites";
+import {
+  CATEGORY_SPRITES,
+  PUB_SPRITES,
+  type PubSprite,
+  pubSprite,
+  type SpriteName,
+  spriteSvg,
+} from "./pub-sprites";
 
-const SPRITES = Object.keys(PUB_SPRITES) as PubSprite[];
+const SPRITES = { ...PUB_SPRITES, ...CATEGORY_SPRITES };
 
 describe("pubSprite", () => {
   it.each<[string, PubSprite]>([
@@ -27,8 +34,8 @@ describe("pubSprite", () => {
 });
 
 describe("spriteSvg", () => {
-  it.each(SPRITES)("%s is a 16x16 grid of known colours", (sprite) => {
-    const rows = PUB_SPRITES[sprite].trim().split("\n");
+  it.each(Object.keys(SPRITES) as SpriteName[])("%s is a 16x16 grid of known colours", (sprite) => {
+    const rows = SPRITES[sprite].trim().split("\n");
     expect(rows.map((r) => r.length)).toEqual(Array(16).fill(16));
     expect(spriteSvg(sprite)).not.toContain("undefined");
   });

@@ -12,7 +12,6 @@ import {
   ratingScore,
   scoreTier,
   type SortKey,
-  starString,
 } from "./pubs";
 
 function rating(scores: Record<string, number>): PubRating {
@@ -102,15 +101,6 @@ describe("formatting", () => {
   ] as const)("score %s", (score, text, tier) => {
     expect(formatScore(score)).toBe(text);
     expect(scoreTier(score)).toBe(tier);
-  });
-
-  it.each([
-    [0, "☆☆☆☆☆"],
-    [3, "★★★☆☆"],
-    [4.6, "★★★★★"],
-    [9, "★★★★★"],
-  ])("stars %s", (n, expected) => {
-    expect(starString(n)).toBe(expected);
   });
 
   it.each([
