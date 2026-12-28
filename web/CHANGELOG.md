@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.37](https://github.com/jacantwell/home-dash/compare/v0.2.36...v0.2.37) (2026-12-28)
+
+
+### Features
+
+* **web:** tidy the pubs table and sort from its headers ([#155](https://github.com/jacantwell/home-dash/issues/155)) ([f04b50d](https://github.com/jacantwell/home-dash/commit/f04b50d72caff22e2020ff9c7b1f19bec1b897e4))
+
 ## [0.2.36](https://github.com/jacantwell/home-dash/compare/v0.2.35...v0.2.36) (2026-12-28)
 
 
