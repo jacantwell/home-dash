@@ -1292,7 +1292,7 @@ ol.pc-log {
   font: 12px/1.4 var(--font-ui);
 }
 
-/* map pins: pixel characters stood on a beermat, coloured by tier */
+/* map pins: pixel icons stood on a beermat, coloured by tier */
 .pub-pin-wrap {
   background: none;
   border: 0;
@@ -1477,14 +1477,10 @@ ol.pc-log {
   background: repeating-linear-gradient(#5c3519 0 46px, #4a2912 46px 48px);
   box-shadow: inset 0 6px 6px rgba(0, 0, 0, 0.35);
 }
-.pubs-bar h3 {
-  margin-top: 0;
-  font: bold 18px/1.2 var(--chalk);
-}
-
-/* the hanging sign, the character's speech bubble and the score */
+/* the hanging sign, where it is, and the score as a pint */
 .pubs-score {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
@@ -1496,6 +1492,7 @@ ol.pc-log {
   border: 4px solid #d9a42e;
   border-radius: 4px 4px 40px 40px;
   background: #7d1f1f;
+  color: inherit;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
   transform-origin: 50% -18px;
 }
@@ -1509,61 +1506,101 @@ ol.pc-log {
   border-width: 0 3px;
   content: "";
 }
-.pubs-greeting {
+button.pubs-sign {
+  cursor: pointer;
+}
+button.pubs-sign:hover {
+  background: #992828;
+}
+button.pubs-sign:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+.pubs-sign-tag {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  padding: 1px 6px;
+  border: 1px solid #6b4708;
+  border-radius: 3px;
+  background: #fbe3a0;
+  font-size: 11px;
+  color: #3a2205;
+  transform: translateX(-50%);
+}
+.pubs-icons {
+  display: grid;
+  flex: 1 0 100%;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  order: 1;
+  gap: 6px;
+  padding: 8px;
+  border: 4px solid #a8693a;
+  border-radius: 3px;
+  background: #4a2912;
+}
+.pubs-icons button {
+  display: grid;
+  height: 48px;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+.pubs-icons button:hover:not(:disabled),
+.pubs-icons button:focus-visible {
+  outline: none;
+  border-color: var(--cream);
+}
+.pubs-icons button[aria-pressed="true"] {
+  border-color: #ffe28a;
+  background: #7d1f1f;
+}
+.pubs-icons button:disabled {
+  opacity: 0.6;
+}
+.pubs-icons p {
+  grid-column: 1 / -1;
+}
+.pubs-about {
   flex: 1;
   min-width: 0;
   padding-top: 14px;
+  overflow-wrap: anywhere;
 }
-.pubs-bubble {
-  position: relative;
-  width: fit-content;
-  margin-bottom: 6px;
-  padding: 6px 10px;
-  border: 2px solid #1f1f1f;
-  border-radius: 10px;
-  background: #fff;
-  font-weight: bold;
-  color: #1f1f1f;
-}
-.pubs-bubble::before {
-  position: absolute;
-  top: 9px;
-  left: -7px;
-  width: 10px;
-  height: 10px;
-  border: solid #1f1f1f;
-  border-width: 0 0 2px 2px;
-  background: #fff;
-  transform: rotate(45deg);
-  content: "";
-}
-.pubs-beermat {
-  display: grid;
+.pubs-score-side {
   flex: none;
-  width: 84px;
-  height: 84px;
-  margin-top: 14px;
-  place-content: center;
-  border: 5px double #fff;
-  border-radius: 50%;
-  background: #6d6a5e;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
-  font-size: 11px;
+  padding-top: 10px;
+  text-align: center;
+}
+.pubs-pint {
+  position: relative;
+  width: 88px;
+  height: 104px;
+}
+.pubs-pint svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pubs-pint-score {
+  position: absolute;
+  top: 52px;
+  left: 8px;
+  width: 56px;
+  font: bold 26px/1 var(--font-title);
   text-align: center;
   color: #fff;
-  transform: rotate(8deg);
-}
-.pubs-beermat[data-tier="low"] {
-  background: #b03427;
-}
-.pubs-beermat[data-tier="mid"] {
-  background: #946200;
-}
-.pubs-beermat[data-tier="high"] {
-  background: #1f7a2a;
-}
-.pubs-score-big {
-  font: bold 28px/1 var(--font-title);
+  text-shadow:
+    -2px 0 #1f1f1f,
+    2px 0 #1f1f1f,
+    0 -2px #1f1f1f,
+    0 2px #1f1f1f,
+    -1px -1px #1f1f1f,
+    1px -1px #1f1f1f,
+    -1px 1px #1f1f1f,
+    1px 1px #1f1f1f;
 }
 .pubs-sheet-body .xp-btn {
   border-color: #6b4708;
@@ -1587,7 +1624,7 @@ ol.pc-log {
 .xp-btn.pubs-directions {
   display: inline-flex;
   align-items: center;
-  justify-self: end;
+  margin-top: 8px;
   text-decoration: none;
 }
 
@@ -1703,6 +1740,11 @@ ol.pc-log {
   .pubs-sign {
     animation: pub-swing 2.4s ease-out;
   }
+  .pubs-pint-fill {
+    transform-box: view-box;
+    transform-origin: 0 24px;
+    animation: pub-pour 0.9s ease-out;
+  }
   .pubs-star[data-on] .pubs-sprite {
     animation: pub-pop 0.25s ease-out;
   }
@@ -1719,6 +1761,11 @@ ol.pc-log {
   }
   75% {
     transform: rotate(-2deg);
+  }
+}
+@keyframes pub-pour {
+  0% {
+    transform: scaleY(0);
   }
 }
 @keyframes pub-pop {

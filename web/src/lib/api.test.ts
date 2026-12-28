@@ -23,6 +23,7 @@ import {
   ratePub,
   saveSprite,
   sendMessage,
+  setPubIcon,
   type Sprite,
   SPRITE_CELLS,
 } from "./api";
@@ -297,6 +298,7 @@ describe("pubs", () => {
     lat: 51.5,
     lng: -0.05,
     osm_ref: "node/1",
+    icon: null,
     added_by_name: "Jasper",
     deletable: true,
     created_at: "2026-12-01T00:00:00Z",
@@ -339,6 +341,15 @@ describe("pubs", () => {
     expect(url).toBe("/api/pubs/a%20b/rating");
     expect(init?.method).toBe("PUT");
     expect(JSON.parse(String(init?.body))).toEqual({ scores: { aesthetic: 5 }, note: "lush" });
+  });
+
+  it("sets the icon with PUT", async () => {
+    const fetchImpl = fakeFetch(200, pub);
+    expect(await setPubIcon("tok", "p1", "pie", fetchImpl)).toEqual(pub);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("/api/pubs/p1/icon");
+    expect(init?.method).toBe("PUT");
+    expect(JSON.parse(String(init?.body))).toEqual({ icon: "pie" });
   });
 
   it("deletes on 204 and surfaces a 403", async () => {

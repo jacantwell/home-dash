@@ -28,6 +28,7 @@ function pub(id: string, name: string, overrides: Partial<Pub> = {}): Pub {
     lat: 51.5,
     lng: -0.1,
     osm_ref: `node/${id}`,
+    icon: null,
     added_by_name: "Jasper",
     deletable: false,
     created_at: "2026-12-01T00:00:00Z",
@@ -177,6 +178,7 @@ describe("pub sheet", () => {
     expect(within(sheet).getByTestId("pub-score")).toHaveTextContent("5.0");
     expect(within(sheet).getByText("river!")).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Sign in to rate" })).toBeInTheDocument();
+    expect(within(sheet).queryByRole("button", { name: "Change icon" })).not.toBeInTheDocument();
     expect(within(sheet).queryByRole("form", { name: "Your rating" })).not.toBeInTheDocument();
   });
 
@@ -222,6 +224,33 @@ describe("pub sheet", () => {
     await userEvent.click(screen.getByRole("button", { name: "pin: Mine" }));
     expect(screen.getByRole("radio", { name: "Aesthetic: 3 stars" })).toBeChecked();
     expect(screen.getByRole("textbox")).toHaveValue("cosy");
+  });
+
+  it.each([
+    ["saves the picked icon and closes the picker", 200, false],
+    ["keeps the picker open and says why when it fails", 503, true],
+  ])("%s", async (_, code, stillOpen) => {
+    await renderLoaded(undefined, (url, init) =>
+      url === "/api/pubs/2/icon" && init?.method === "PUT"
+        ? json(code, code === 200 ? { ...grapes, icon: "pie" } : { detail: "db down" })
+        : undefined,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "pin: The Grapes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Change icon" }));
+    expect(screen.getByRole("button", { name: "wine" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "pie" }));
+
+    const [[, init]] = calls("PUT", "/api/pubs/2/icon");
+    expect(JSON.parse(String(init?.body))).toEqual({ icon: "pie" });
+    if (stillOpen) {
+      expect(await screen.findByRole("alert")).toHaveTextContent("db down");
+    } else {
+      await waitFor(() =>
+        expect(screen.queryByRole("group", { name: "Pick an icon" })).not.toBeInTheDocument(),
+      );
+      await userEvent.click(screen.getByRole("button", { name: "Change icon" }));
+      expect(screen.getByRole("button", { name: "pie" })).toHaveAttribute("aria-pressed", "true");
+    }
   });
 
   it("removes a pub I added after confirming", async () => {

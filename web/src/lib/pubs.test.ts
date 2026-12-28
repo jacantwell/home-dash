@@ -26,6 +26,7 @@ function pub(name: string, ratings: Record<string, number>[] = [], created = "20
     lat: 51.5,
     lng: -0.1,
     osm_ref: null,
+    icon: null,
     added_by_name: "me",
     deletable: false,
     created_at: `${created}T00:00:00Z`,

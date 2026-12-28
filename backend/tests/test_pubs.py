@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from api.app import create_app
 from api.auth import ClerkVerifier
 from api.config import Settings
-from api.pubs import ADDRESS_MAX, CATEGORIES, NAME_MAX, NOTE_MAX, get_pub_repo
+from api.pubs import ADDRESS_MAX, CATEGORIES, ICONS, NAME_MAX, NOTE_MAX, get_pub_repo
 from tests.conftest import TokenFactory
 from tests.fakes import InMemoryPubRepo
 
@@ -72,6 +72,7 @@ def test_list_rejects_a_bad_token(client: TestClient, make_token: TokenFactory) 
     [
         pytest.param("POST", URL, PUB, id="create"),
         pytest.param("PUT", f"{URL}/{uuid4()}/rating", {"scores": SCORES}, id="rate"),
+        pytest.param("PUT", f"{URL}/{uuid4()}/icon", {"icon": "pie"}, id="icon"),
         pytest.param("DELETE", f"{URL}/{uuid4()}", None, id="delete"),
     ],
 )
@@ -199,6 +200,35 @@ def test_rate_rejects_bad_body(
 def test_rate_missing_pub_is_404(client: TestClient, as_user: Headers) -> None:
     body = {"scores": SCORES}
     assert client.put(_rating_url(uuid4()), json=body, headers=as_user()).status_code == 404
+
+
+# --- icon -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("icon", ICONS)
+def test_anyone_signed_in_can_set_the_icon(
+    client: TestClient, as_user: Headers, repo: InMemoryPubRepo, icon: str
+) -> None:
+    pub_id = _pub(repo, owner=ME)
+    assert client.get(URL).json()["pubs"][0]["icon"] is None
+    response = client.put(f"{URL}/{pub_id}/icon", json={"icon": icon}, headers=as_user(HER))
+    assert response.status_code == 200
+    assert response.json()["icon"] == icon
+    assert client.get(URL).json()["pubs"][0]["icon"] == icon
+
+
+@pytest.mark.parametrize("body", [{}, {"icon": None}, {"icon": "owl"}, {"icon": "<svg>"}])
+def test_icon_rejects_bad_body(
+    client: TestClient, as_user: Headers, repo: InMemoryPubRepo, body: dict
+) -> None:
+    pub_id = _pub(repo)
+    assert client.put(f"{URL}/{pub_id}/icon", json=body, headers=as_user()).status_code == 422
+    assert repo.pubs[pub_id].icon is None
+
+
+def test_icon_on_missing_pub_is_404(client: TestClient, as_user: Headers) -> None:
+    response = client.put(f"{URL}/{uuid4()}/icon", json={"icon": "pie"}, headers=as_user())
+    assert response.status_code == 404
 
 
 # --- listing ----------------------------------------------------------------------

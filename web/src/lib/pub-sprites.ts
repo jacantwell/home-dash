@@ -8,7 +8,7 @@ const PALETTE: Record<string, string> = {
   w: "#cfd8e6",
   Y: "#f7d46b",
   y: "#d9a42e",
-  O: "#e8782a",
+  O: "#ff9b2e",
   R: "#d6321e",
   P: "#f29ab5",
   N: "#a8693a",
@@ -18,10 +18,13 @@ const PALETTE: Record<string, string> = {
   L: "#cdeba0",
   K: "#3a3a52",
   B: "#3d6fcf",
+  C: "#d5ecf5",
+  H: "#8d93a0",
+  V: "#8c1d40",
+  q: "#b5553c",
 };
 
-export const PUB_SPRITES = {
-  pint: `
+const PINT = `
 ...####.###.....
 ..#WWWW#WWW#....
 .#WWWWWWWWWW#...
@@ -29,134 +32,206 @@ export const PUB_SPRITES = {
 .##WWWWWWWW####.
 .#YWWYYYWWY#..#.
 .#YYYYYYYYY#..#.
-.#Y##YYY##Y#..#.
-.#Y#WYYY#WY#..#.
-.#YYYYYYYYY####.
-.#PPYYYYYPP#....
-.#YY#YYY#YY#....
-.#YYY###YYY#....
+.#YWYYYYYYY#..#.
+.#YWYYYYYYY#..#.
+.#YWYYYYYYY####.
+.#YWYYYYYYY#....
+.#YYYYYYWYY#....
+.#YYYYYYYYY#....
 .#yYYYYYYYy#....
 .#yyyyyyyyy#....
-..#########.....`,
-  fox: `
-.##..........##.
-.#O#........#O#.
-.#OO#......#OO#.
-.#OPO######OPO#.
-.#OOOOOOOOOOOO#.
-#OOOOOOOOOOOOOO#
-#OOOOOOOOOOOOOO#
-#OO##OOOOOOOOOO#
-#OO#WOOOOO###OO#
-#WWOOOOOOOOOOWW#
-.#WWWOOOOOOWWW#.
-.#WWWWWOOWWWWW#.
-..#WWWW##WWWW#..
-...#WWW##WWW#...
-....#WWWWWW#....
-.....######.....`,
-  lion: `
-....#..##..#....
-...#Y##YY##Y#...
-...#YYYRRYYY#...
-.###yyyyyyyy###.
-#NNNNNNNNNNNNNN#
-#NNYYYYYYYYYYNN#
-#NNYYYYYYYYYYNN#
-#NNY##YYYY##YNN#
-#NNY#WYYYYW#YNN#
-#NNYYYYYYYYYYNN#
-#NNYYWW##WWYYNN#
-#NNNYWWWWWWYNNN#
-.#NNNYPPPPYNNN#.
-.#NNNNYYYYNNNN#.
-..##NNNNNNNN##..
-....########....`,
-  stag: `
-n..n........n..n
-n..n..n..n..n..n
-nn.n.nn..nn.n.nn
-.nnnnn....nnnnn.
-...nn######nn...
-.##.#NNNNNN#.##.
-#TN##NNNNNN##NT#
-.##NNNNNNNNNN##.
-..#NNNNNNNNNN#..
-..#N##NNNN##N#..
-..#N#WNNNNW#N#..
-..#NNNNNNNNNN#..
-...#NTTTTTTN#...
-...#TTRRRRTT#...
-...#TTRRRRTT#...
-....########....`,
-  frog: `
-....########....
-....#KKKKKK#....
-....#KKKKKK#....
-....#RRRRRR#....
-.##############.
-.#WW#GGGGGG#WW#.
-#W##W#GGGG#W##W#
-#W##W#GGGG#W##W#
-#GWWGGGGGGGGWWG#
-#GGGGGGGGGGGGGG#
-#G#GGGGGGGGGG#G#
-#PP##########PP#
-#PPGGGGGGGGGGPP#
-.#GLLLLLLLLLLG#.
-..#LLLLLLLLLL#..
-...##########...`,
-  owl: `
-.##..........##.
-.#N##......##N#.
-.#NNN######NNN#.
-.#NNNNNNNNNNNN#.
-#NYYYYNNNNYYYYN#
-#YYWWYYNNYYWWYY#
-#YW##WYNNYW##WY#
-#YW##WYyyYW##WY#
-#YYWWYYyyYYWWYY#
-#NYYYYNyyNYYYYN#
-#NNNNNNNNNNNNNN#
-#nNTTTTTTTTTTNn#
-#nNTnTTnnTTnTNn#
-.#nTTTTTTTTTTn#.
-..#TTnTTTTnTT#..
-...#yy####yy#...`,
-  ghost: `
+..#########.....`;
+
+// Names are shared with backend/api/pubs.py.
+export const PUB_SPRITES = {
+  pint: PINT,
+  wine: `
+...##########...
+...#CCCCCCCC#...
+...#CCCCCCCC#...
+...#VWVVVVVV#...
+...#VWVVVVVV#...
+...#VWVVVVVV#...
+...#VVVVVVVV#...
+....#VVVVVV#....
 .....######.....
-...##WWWWWW##...
-..#WWWWWWWWWW#..
-..#WWWWWWWWWW#..
-.#WWWWWWWWWWWW#.
-.#WW##WWWW##WW#.
-.#WW##WWWW##WW#.
-.#WWWWWWWWWWWW#.
-.#WPPWW##WWPPW#.
-.#WWWWW##WWWWW#.
-.#WWWWWWWWWWWW#.
-.#WWWWWWWWWWWW#.
-.#WWWWWwwWWWWW#.
-.#WwWWwwwwWWwW#.
-.#w##ww##ww##w#.
-..#..##..##..#..`,
-  ship: `
-......#RRR......
-......#RR.......
-..##########....
-..#WWWWWWWW#....
-...#WWWRWWWW#...
-...#WWWRWWWW#...
-...#WRRRRRWW#...
-...#WWWRWWWW#...
-..#WWWWRWWW#....
-..##########....
-#.....#.......##
-##....#......#N#
-#N###########NN#
-#NNYNNYNNYNNYN#.
-.#NNNNNNNNNNN#..
-BB###########BBB`,
+.......##.......
+.......##.......
+.......##.......
+.......##.......
+.....######.....
+....#CCCCCC#....
+....########....`,
+  cocktail: `
+############n###
+#CCCCCCCCCCnCCC#
+.#PPPPPPGGnPPP#.
+..#PPPPPGRPPP#..
+...#PPPPPPPP#...
+....#PPPPPP#....
+.....#PPPP#.....
+......#PP#......
+.......##.......
+.......##.......
+.......##.......
+.......##.......
+.......##.......
+.....######.....
+....#CCCCCC#....
+....########....`,
+  barrel: `
+....########....
+..##NNnNNnNN##..
+.#NNnNNnnNNnNN#.
+.#HHHHHHHHHHHH#.
+.#HHHHHHHHHHHH#.
+#NNnNNNnnNNNnNN#
+#NNnNNNnnNNNnNN#
+#NNnNNNnnNNNnNN#
+#NNnNNNYYNNNnNN#
+#NNnNNNyyNNNnNN#
+#NNnNNNnnNNNnNN#
+.#HHHHHHHHHHHH#.
+.#HHHHHHHHHHHH#.
+.#NNnNNnnNNnNN#.
+..##NNnNNnNN##..
+....########....`,
+  dartboard: `
+.....######.....
+...##TTTTTT##...
+..##KKTTTTKK##..
+.##KKKRRRRKKK##.
+.#KKGGKTTKGGKK#.
+#TKKGKKTTKKGKKT#
+#TTRKKGGGGKKRTT#
+#TTRTTGRRGTTRTT#
+#TTRTTGRRGTTRTT#
+#TTRKKGGGGKKRTT#
+#TKKGKKTTKKGKKT#
+.#KKGGKTTKGGKK#.
+.##KKKRRRRKKK##.
+..##KKTTTTKK##..
+...##TTTTTT##...
+.....######.....`,
+  eightball: `
+.....######.....
+...##KKKKKK##...
+..##wwKKKKKK##..
+.##wKKKKKKKKK##.
+.#KKKKWWWWKKKK#.
+#KKKKWW##WWKKKK#
+#KKKWW#WW#WWKKK#
+#KKKWWW##WWWKKK#
+#KKKWW#WW#WWKKK#
+#KKKWWW##WWWKKK#
+#KKKKWWWWWWKKKK#
+.#KKKKWWWWKKKK#.
+.##KKKKKKKKKK##.
+..##KKKKKKKK##..
+...##KKKKKK##...
+.....######.....`,
+  pie: `
+................
+................
+.......ww.......
+......w..w......
+.......ww.......
+......w..w......
+....########....
+..##yyyyyyyy##..
+.#yyyOyyyyOyyy#.
+#yyyyyyyyyyyyyy#
+#YyYyYyYYyYyYyY#
+################
+.#HHHHHHHHHHHH#.
+.#HHHHHHHHHHHH#.
+..#HHHHHHHHHH#..
+..############..`,
+  crisps: `
+..############..
+..#RRRRRRRRRR#..
+..#WRWRWWRWRW#..
+..############..
+...#RRRRRRRR#...
+..#RRRRRRRRRR#..
+..#RRWWWWWWRR#..
+..#RWWYYYYWWR#..
+..#RWYYYYYYWR#..
+..#RWWYYYYWWR#..
+..#RRWWWWWWRR#..
+..#RRRRRRRRRR#..
+..#RRRRRRRRRR#..
+...#RRRRRRRR#...
+..#WRWRWWRWRW#..
+..############..`,
+  fireplace: `
+################
+#NNNNNNNNNNNNNN#
+################
+.#qqTqqTTqqTqq#.
+.#TTTTTTTTTTTT#.
+.#qT########Tq#.
+.#qq#KKKKKK#qq#.
+.#TT#KKKKKK#TT#.
+.#qT#KKRRKK#Tq#.
+.#qq#KROORK#qq#.
+.#TT#KROORK#TT#.
+.#qT#ROYYOR#Tq#.
+.#qq#ROYYOR#qq#.
+.#TT#RYYYYR#TT#.
+.#qT#nnnnnn#Tq#.
+################`,
+  crown: `
+................
+................
+##.....##.....##
+#R#...#BB#...#R#
+##....#BB#....##
+#Y#..#YYYY#..#Y#
+#YY#.#YYYY#.#YY#
+#YYY#YYYYYY#YYY#
+#YYYYYYYYYYYYYY#
+#YYYYYYYYYYYYYY#
+#YYYYYYYYYYYYYY#
+################
+#yRyyByyyyByyRy#
+#yRyyByyyyByyRy#
+#yyyyyyyyyyyyyy#
+################`,
+  anchor: `
+......####......
+.....#BBBB#.....
+.....#B##B#.....
+.....#BBBB#.....
+...##########...
+...#BBBBBBBB#...
+...##########...
+......#BB#......
+.##...#BB#...##.
+#BB#..#BB#..#BB#
+#BBB#.#BB#.#BBB#
+#BB#..#BB#..#BB#
+#BBBW#BBBB##BBB#
+.#BBWBBBBBBBBB#.
+..##BBBBBBBB##..
+....########....`,
+  bell: `
+......####......
+......#yy#......
+....##YYYY##....
+...#YYYYYYYY#...
+...#YYYYYYYY#...
+..#YWYYYYYYYY#..
+..#YWYYYYYYYY#..
+..#YWYYYYYYYY#..
+..#YWYYYYYYYY#..
+..#YYYYYYYYYY#..
+.#YYYYYYYYYYYY#.
+.#YYYYYYYYYYYY#.
+#yyyyyyyyyyyyyy#
+################
+......#yy#......
+.......##.......`,
 } as const;
 
 export type PubSprite = keyof typeof PUB_SPRITES;
@@ -180,23 +255,7 @@ export const CATEGORY_SPRITES: Record<Category, string> = {
 #y############y#
 #yyyyyyyyyyyyyy#
 ################`,
-  beer: `
-...####.###.....
-..#WWWW#WWW#....
-.#WWWWWWWWWW#...
-.#WWWWWWWWWW#...
-.##WWWWWWWW####.
-.#YWWYYYWWY#..#.
-.#YYYYYYYYY#..#.
-.#YWYYYYYYY#..#.
-.#YWYYYYYYY#..#.
-.#YWYYYYYYY####.
-.#YWYYYYYYY#....
-.#YYYYYYWYY#....
-.#YYYYYYYYY#....
-.#yYYYYYYYy#....
-.#yyyyyyyyy#....
-..#########.....`,
+  beer: PINT,
   toilets: `
 .#####..........
 .#WWW#..........
@@ -253,27 +312,29 @@ GGGGGGGGGGGGGGGG`,
 const SPRITES = { ...PUB_SPRITES, ...CATEGORY_SPRITES };
 export type SpriteName = keyof typeof SPRITES;
 
-const NAMES = Object.keys(PUB_SPRITES) as PubSprite[];
+export const PUB_SPRITE_NAMES = Object.keys(PUB_SPRITES) as PubSprite[];
 
-// Pubs named after one of the characters get that character.
+// These only make sense on a pub with a name to match, so they're never picked at random.
+const NAMED_ONLY: PubSprite[] = ["crown", "anchor", "bell"];
+const ANY_PUB = PUB_SPRITE_NAMES.filter((name) => !NAMED_ONLY.includes(name));
+
 const NAME_MATCHES: [RegExp, PubSprite][] = [
-  [/\b(fox(es)?|hounds?|dogs?)\b/i, "fox"],
-  [/\b(lions?|kings?|queens?|crown|royal)\b/i, "lion"],
-  [/\b(stags?|harts?|deer|bucks?)\b/i, "stag"],
-  [/\b(frogs?|toads?)\b/i, "frog"],
-  [/\b(owls?|birds?|swans?|eagles?|ravens?)\b/i, "owl"],
-  [/\b(ghosts?|angels?|devils?|spirits?)\b/i, "ghost"],
-  [/\b(ships?|boats?|anchor|mayflower|captains?|sailors?)\b/i, "ship"],
-  [/\b(barrels?|hops?|taps?|taproom|brewery)\b/i, "pint"],
+  [/\b(crown|kings?|queens?|royal|prince|princess|duke)\b/i, "crown"],
+  [/\b(anchor|ships?|boats?|mayflower|captains?|sailors?|mariners?)\b/i, "anchor"],
+  [/\b(bells?)\b/i, "bell"],
+  [/\b(barrels?|casks?|hops?|taps?|taproom|brewery)\b/i, "barrel"],
+  [/\b(grapes?|vines?|wine)\b/i, "wine"],
 ];
 
-// Everyone else gets one picked from their id, so it never changes between visits.
-export function pubSprite({ id, name }: Pick<Pub, "id" | "name">): PubSprite {
+// Someone's pick wins, then the pub's name, then one from its id so it never changes.
+export function pubSprite({ id, name, icon }: Pick<Pub, "id" | "name" | "icon">): PubSprite {
+  const picked = PUB_SPRITE_NAMES.find((sprite) => sprite === icon);
+  if (picked) return picked;
   const match = NAME_MATCHES.find(([pattern]) => pattern.test(name));
   if (match) return match[1];
   let hash = 0;
   for (const c of id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
-  return NAMES[hash % NAMES.length];
+  return ANY_PUB[hash % ANY_PUB.length];
 }
 
 // Leaflet icons take an HTML string, so this can't be a React component.

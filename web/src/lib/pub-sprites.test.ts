@@ -12,24 +12,29 @@ import {
 const SPRITES = { ...PUB_SPRITES, ...CATEGORY_SPRITES };
 
 describe("pubSprite", () => {
-  it.each<[string, PubSprite]>([
-    ["The Red Lion", "lion"],
-    ["Fox & Hounds", "fox"],
-    ["The White Hart", "stag"],
-    ["THE MAYFLOWER", "ship"],
-    ["The Angel", "ghost"],
-  ])("%s gets the %s", (name, sprite) => {
-    expect(pubSprite({ id: "1", name })).toBe(sprite);
+  it.each<[string, string | null, PubSprite]>([
+    ["The Crown", null, "crown"],
+    ["THE MAYFLOWER", null, "anchor"],
+    ["The Bell Inn", null, "bell"],
+    ["The Grapes", null, "wine"],
+    ["The Crown", "pie", "pie"],
+  ])("%s with icon %s gets the %s", (name, icon, sprite) => {
+    expect(pubSprite({ id: "1", name, icon })).toBe(sprite);
   });
 
-  it("only matches whole words", () => {
-    const picks = Array.from({ length: 50 }, (_, i) => pubSprite({ id: `${i}`, name: "Hartley" }));
-    expect(new Set(picks).size).toBeGreaterThan(1);
+  it("gives other pubs a mix, but never one that needs a matching name", () => {
+    const picks = new Set(
+      Array.from({ length: 50 }, (_, i) =>
+        pubSprite({ id: `${i}`, name: "Kingsley Arms", icon: null }),
+      ),
+    );
+    expect(picks.size).toBeGreaterThan(1);
+    for (const named of ["crown", "anchor", "bell"] as const) expect(picks).not.toContain(named);
   });
 
-  it("keeps the same sprite for the same id", () => {
-    const pick = pubSprite({ id: "abc", name: "The Grapes" });
-    expect(pubSprite({ id: "abc", name: "The Globe" })).toBe(pick);
+  it.each([null, "owl"])("keeps the same sprite for the same id with icon %s", (icon) => {
+    const pick = pubSprite({ id: "abc", name: "The Globe", icon: null });
+    expect(pubSprite({ id: "abc", name: "The Lamb", icon })).toBe(pick);
   });
 });
 

@@ -14,6 +14,22 @@ from api.auth import Claims, current_user, optional_user
 # Shared with web/src/lib/pubs.ts.
 Category = Literal["aesthetic", "beer", "toilets", "outside", "staff"]
 CATEGORIES: tuple[str, ...] = Category.__args__
+# Shared with web/src/lib/pub-sprites.ts.
+Icon = Literal[
+    "pint",
+    "wine",
+    "cocktail",
+    "barrel",
+    "dartboard",
+    "eightball",
+    "pie",
+    "crisps",
+    "fireplace",
+    "crown",
+    "anchor",
+    "bell",
+]
+ICONS: tuple[str, ...] = Icon.__args__
 STARS_MIN, STARS_MAX = 1, 5
 NAME_MAX = 80
 ADDRESS_MAX = 200
@@ -48,6 +64,7 @@ class PubRow(BaseModel):
     lat: float
     lng: float
     osm_ref: str | None
+    icon: str | None = None
     clerk_user_id: str
     added_by_name: str
     created_at: datetime
@@ -62,7 +79,9 @@ class PubNotFound(Exception):
     pass
 
 
-_PUB_COLUMNS = "id, name, address, lat, lng, osm_ref, clerk_user_id, added_by_name, created_at"
+_PUB_COLUMNS = (
+    "id, name, address, lat, lng, osm_ref, icon, clerk_user_id, added_by_name, created_at"
+)
 _RATING_COLUMNS = "pub_id, clerk_user_id, rater_name, scores, note, updated_at"
 
 
@@ -84,6 +103,8 @@ class PubRepo(Protocol):
     ) -> PubRow: ...
 
     def delete(self, pub_id: UUID) -> None: ...
+
+    def set_icon(self, pub_id: UUID, icon: str) -> None: ...
 
     def rate(
         self,
@@ -140,6 +161,9 @@ class PostgresPubRepo:
 
     def delete(self, pub_id: UUID) -> None:
         self._conn.execute("DELETE FROM pubs WHERE id = %s", (pub_id,))
+
+    def set_icon(self, pub_id: UUID, icon: str) -> None:
+        self._conn.execute("UPDATE pubs SET icon = %s WHERE id = %s", (icon, pub_id))
 
     def rate(
         self,
@@ -222,6 +246,10 @@ class RatingIn(BaseModel):
         return value or None
 
 
+class IconIn(BaseModel):
+    icon: Icon
+
+
 class Rating(BaseModel):
     rater_name: str
     scores: dict[str, int]
@@ -237,6 +265,7 @@ class Pub(BaseModel):
     lat: float
     lng: float
     osm_ref: str | None
+    icon: str | None
     added_by_name: str
     deletable: bool
     created_at: datetime
@@ -328,6 +357,17 @@ def rate_pub(
         )
     except PubNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "pub not found") from None
+    return _pub_out(_get_or_404(repo, pub_id), claims["sub"])
+
+
+@router.put("/pubs/{pub_id}/icon", response_model=Pub)
+def set_pub_icon(
+    pub_id: UUID,
+    body: IconIn,
+    claims: Annotated[Claims, Depends(current_user)],
+    repo: Annotated[PubRepo, Depends(get_pub_repo)],
+) -> Pub:
+    repo.set_icon(pub_id, body.icon)
     return _pub_out(_get_or_404(repo, pub_id), claims["sub"])
 
 
