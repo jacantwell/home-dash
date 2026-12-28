@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.32](https://github.com/jacantwell/home-dash/compare/v0.2.31...v0.2.32) (2026-12-28)
+
+
+### Features
+
+* **web:** pub characters on the map and a proper pub sheet ([#146](https://github.com/jacantwell/home-dash/issues/146)) ([e71b4fa](https://github.com/jacantwell/home-dash/commit/e71b4fa44cfcf2f005a9dc0cb4ac958c1c15cce3))
+
 ## [0.2.31](https://github.com/jacantwell/home-dash/compare/v0.2.30...v0.2.31) (2026-12-21)
 
 
