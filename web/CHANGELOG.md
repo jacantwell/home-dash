@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.33](https://github.com/jacantwell/home-dash/compare/v0.2.32...v0.2.33) (2026-12-28)
+
+
+### Features
+
+* **web:** pick a pub's icon, pub-themed icons and a pint-glass score ([#148](https://github.com/jacantwell/home-dash/issues/148)) ([300e0f9](https://github.com/jacantwell/home-dash/commit/300e0f96e5b9b0d9b7db919d8a69fd2b2445755f))
+
 ## [0.2.32](https://github.com/jacantwell/home-dash/compare/v0.2.31...v0.2.32) (2026-12-28)
 
 
