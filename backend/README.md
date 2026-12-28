@@ -45,6 +45,8 @@ Read from the process env, then `../.env.local` (the repo's), then `backend/.env
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk issuer is derived from it (`pk_test_<b64(frontend-api-host$)>`).                                   |
 | `CLERK_ISSUER`                      | Optional override of the derived issuer.                                                                 |
 | `CLERK_AUTHORIZED_PARTIES`          | Comma list of origins allowed in the token's `azp` and in etch `Origin`/`Referer`. Empty = don't check.  |
+| `CLERK_SECRET_KEY`                  | Lists accounts and their emails for the admin panel. Unset = that route answers `503`.                   |
+| `ADMIN_USER_IDS`                    | Comma list of Clerk user ids allowed on `/api/admin/*` and `/admin`. Empty = nobody.                     |
 | `GOOGLE_CALENDAR_ID`                | The house calendar's id (`...@group.calendar.google.com`). Preview/dev point at a test calendar.         |
 | `GOOGLE_SERVICE_ACCOUNT_JSON`       | The `home-dash-writer` service account's whole json key, on one line.                                    |
 | `PHOTOS_*`                          | Gallery storage: bucket, region, CloudFront URL/key pair id/private key, IAM key. See `infra/README.md`. |
@@ -80,7 +82,7 @@ Without an issuer the service still boots (`/api/healthz` works) and protected r
 | GET    | `/api/pubs`                               | optional                  | `200 {"pubs": [Pub]}` newest first                     |
 | POST   | `/api/pubs`                               | yes                       | `201 Pub`; `409` if that OSM pub is already there      |
 | PUT    | `/api/pubs/{id}/rating`                   | yes                       | `200 Pub`; sets (or replaces) the caller's rating      |
-| PUT    | `/api/pubs/{id}/icon`                     | yes                       | `200 Pub`; sets the pub's map icon for everyone       |
+| PUT    | `/api/pubs/{id}/icon`                     | yes                       | `200 Pub`; sets the pub's map icon for everyone        |
 | DELETE | `/api/pubs/{id}`                          | whoever added it          | `204`; its ratings go with it                          |
 
 POST body: `{"text": "1..200 chars after trim", "color": "#rrggbb" | null, "duration_s": 1..60 | null}`.
@@ -166,6 +168,12 @@ Album        = AlbumSummary + {layout, photos: [Photo]}
 Photo        = {id, album_id, uploader_name, content_type, bytes, width, height,
                 thumb_url, display_url, original_url, deletable, created_at}
 ```
+
+### Admin
+
+Only for ids in `ADMIN_USER_IDS`; anyone else gets a `403`. `GET /api/admin/accounts` lists every Clerk
+account as `{"accounts": [{id, email, clerk_name, name}]}`. `PUT /api/admin/accounts/{id}/name` takes
+`{"name": ..40}`; blank clears it. A set name replaces `added_by_name` and `rater_name` on every pub.
 
 ### Pubs
 
