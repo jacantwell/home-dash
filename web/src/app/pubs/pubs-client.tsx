@@ -217,10 +217,10 @@ interface PubTableProps {
 }
 
 function PubTable({ pubs, sort, onSort, selectedId, onSelect, loading }: PubTableProps) {
-  // On phones the score column follows the sort, so the number you sorted by is visible.
+  // Phones only have room for one score column: the one you sorted by.
   const column: Column = sort === "newest" ? "score" : sort;
-  const columnLabel = COLUMNS.find((c) => c.key === column)?.label;
-  const extras = COLUMNS.filter((c) => c.key !== column);
+  const colClass = (key: Column) =>
+    `pubs-col-num${key === column ? "" : " pubs-col-wide"}${key === sort ? " pubs-col-sorted" : ""}`;
 
   function onRowKey(e: KeyboardEvent, id: string) {
     if (e.key === "Enter" || e.key === " ") {
@@ -250,10 +250,15 @@ function PubTable({ pubs, sort, onSort, selectedId, onSelect, loading }: PubTabl
           <tr>
             <th className="pubs-col-rank">#</th>
             <th>Pub</th>
-            <th className="pubs-col-num">{columnLabel}</th>
-            {extras.map((c) => (
-              <th key={c.key} className="pubs-col-num pubs-col-wide">
-                {c.label}
+            {COLUMNS.map((c) => (
+              <th
+                key={c.key}
+                className={colClass(c.key)}
+                aria-sort={c.key === sort ? "descending" : undefined}
+              >
+                <button type="button" onClick={() => onSort(c.key)}>
+                  {c.label}
+                </button>
               </th>
             ))}
           </tr>
@@ -271,12 +276,11 @@ function PubTable({ pubs, sort, onSort, selectedId, onSelect, loading }: PubTabl
               >
                 <td className="pubs-col-rank muted">{value === null ? "–" : i + 1}</td>
                 <td>
-                  <b>{pub.name}</b>
-                  <div className="muted">{pub.address ?? `${pub.ratings.length} rated`}</div>
+                  <b className="pubs-table-name">{pub.name}</b>
+                  <div className="pubs-table-address muted">{pub.address ?? "No address"}</div>
                 </td>
-                <td className="pubs-col-num">{formatScore(value)}</td>
-                {extras.map((c) => (
-                  <td key={c.key} className="pubs-col-num pubs-col-wide">
+                {COLUMNS.map((c) => (
+                  <td key={c.key} className={colClass(c.key)}>
                     {formatScore(columnScore(pub, c.key))}
                   </td>
                 ))}

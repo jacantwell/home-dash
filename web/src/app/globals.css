@@ -1366,6 +1366,13 @@ ol.pc-log {
   }
 }
 
+/* a long top pub shortens instead of running off the window */
+.pubs .xp-statusbar > span:last-child:not(:first-child) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* table */
 .pubs-table-wrap {
   background: #fff;
@@ -1384,18 +1391,57 @@ ol.pc-log {
 }
 .pubs-table td {
   padding: 8px 6px;
-  vertical-align: top;
 }
-.pubs-table td .muted {
+.pubs-table th {
+  vertical-align: bottom;
+}
+.pubs-table-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pubs-table-address {
+  overflow: hidden;
   font-size: 11px;
+  text-overflow: ellipsis;
 }
 .pubs-col-rank {
   width: 2.25rem;
   text-align: right;
 }
 .pubs-col-num {
-  width: 4.25rem;
+  width: 4.75rem;
+  font-variant-numeric: tabular-nums;
   text-align: right;
+}
+.pubs-table th.pubs-col-num {
+  padding: 0;
+}
+.pubs-col-num button {
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: right;
+  white-space: normal;
+  cursor: pointer;
+}
+.pubs-col-num button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -2px;
+}
+.pubs-table .pubs-col-sorted {
+  font-weight: bold;
+}
+.pubs-col-sorted button::after {
+  content: " \25be" / "";
+}
+.pubs-table tbody tr:not(:hover, [aria-selected="true"]) .pubs-col-sorted {
+  background: #f7f7f7;
 }
 .pubs-table th.pubs-col-num,
 .pubs-table th.pubs-col-rank {
@@ -1404,7 +1450,7 @@ ol.pc-log {
 .pubs-col-wide {
   display: none;
 }
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .pubs-col-wide {
     display: table-cell;
   }
