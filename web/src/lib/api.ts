@@ -502,7 +502,7 @@ export async function postToS3(
 }
 
 // Pubs: a public map of pubs, each signed-in person rates any of the categories in
-// lib/pubs.ts 1-5. `mine`/`deletable` are only ever true when a token was sent.
+// lib/pubs.ts 1-10. `mine`/`deletable` are only ever true when a token was sent.
 export interface PubRating {
   rater_name: string;
   scores: Record<string, number>;
@@ -582,4 +582,40 @@ export async function deletePub(token: string, id: string, fetchImpl?: FetchLike
     { method: "DELETE" },
     fetchImpl,
   );
+}
+
+// Admin panel: every Clerk account and the name the admin gave it. Mirrors api/accounts.py.
+export const MAX_ACCOUNT_NAME = 40;
+
+export interface Account {
+  id: string;
+  email: string | null;
+  clerk_name: string;
+  name: string | null;
+}
+
+export async function listAccounts(token: string, fetchImpl?: FetchLike): Promise<Account[]> {
+  const body = await request<{ accounts: Account[] }>(
+    "/api/admin/accounts",
+    token,
+    { method: "GET" },
+    fetchImpl,
+  );
+  return body.accounts;
+}
+
+// A blank name clears it.
+export async function setAccountName(
+  token: string,
+  id: string,
+  name: string,
+  fetchImpl?: FetchLike,
+): Promise<string | null> {
+  const body = await request<{ name: string | null }>(
+    `/api/admin/accounts/${encodeURIComponent(id)}/name`,
+    token,
+    { method: "PUT", body: JSON.stringify({ name }) },
+    fetchImpl,
+  );
+  return body.name;
 }

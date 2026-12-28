@@ -82,10 +82,17 @@ class PubNotFound(Exception):
     pass
 
 
-_PUB_COLUMNS = (
-    "id, name, address, lat, lng, osm_ref, icon, clerk_user_id, added_by_name, created_at"
-)
-_RATING_COLUMNS = "pub_id, clerk_user_id, rater_name, scores, note, updated_at"
+# A name set in the admin panel wins over the one stored with the row.
+_SELECT_PUBS = """
+    SELECT p.id, p.name, p.address, p.lat, p.lng, p.osm_ref, p.icon, p.clerk_user_id,
+           COALESCE(n.name, p.added_by_name) AS added_by_name, p.created_at
+      FROM pubs p LEFT JOIN account_names n USING (clerk_user_id)
+"""
+_SELECT_RATINGS = """
+    SELECT r.pub_id, r.clerk_user_id, COALESCE(n.name, r.rater_name) AS rater_name,
+           r.scores, r.note, r.updated_at
+      FROM pub_ratings r LEFT JOIN account_names n USING (clerk_user_id)
+"""
 
 
 class PubRepo(Protocol):
@@ -126,7 +133,7 @@ class PostgresPubRepo:
 
     def _with_ratings(self, pubs: list[dict], where: str = "", params: tuple = ()) -> list[PubRow]:
         rows = self._conn.execute(
-            f"SELECT {_RATING_COLUMNS} FROM pub_ratings {where} ORDER BY updated_at", params
+            f"{_SELECT_RATINGS} {where} ORDER BY r.updated_at", params
         ).fetchall()
         by_pub: dict[UUID, list[RatingRow]] = {}
         for row in rows:
@@ -134,33 +141,29 @@ class PostgresPubRepo:
         return [PubRow(**pub, ratings=by_pub.get(pub["id"], [])) for pub in pubs]
 
     def list(self) -> list[PubRow]:
-        pubs = self._conn.execute(
-            f"SELECT {_PUB_COLUMNS} FROM pubs ORDER BY created_at DESC, id"
-        ).fetchall()
+        pubs = self._conn.execute(f"{_SELECT_PUBS} ORDER BY p.created_at DESC, p.id").fetchall()
         return self._with_ratings(pubs)
 
     def get(self, pub_id: UUID) -> PubRow | None:
-        pub = self._conn.execute(
-            f"SELECT {_PUB_COLUMNS} FROM pubs WHERE id = %s", (pub_id,)
-        ).fetchone()
+        pub = self._conn.execute(f"{_SELECT_PUBS} WHERE p.id = %s", (pub_id,)).fetchone()
         if pub is None:
             return None
-        return self._with_ratings([pub], "WHERE pub_id = %s", (pub_id,))[0]
+        return self._with_ratings([pub], "WHERE r.pub_id = %s", (pub_id,))[0]
 
     def create(self, **kwargs) -> PubRow:
         try:
             row = self._conn.execute(
-                f"""
+                """
                 INSERT INTO pubs (name, address, lat, lng, osm_ref, clerk_user_id, added_by_name)
                 VALUES (%(name)s, %(address)s, %(lat)s, %(lng)s, %(osm_ref)s,
                         %(clerk_user_id)s, %(added_by_name)s)
-                RETURNING {_PUB_COLUMNS}
+                RETURNING id
                 """,
                 kwargs,
             ).fetchone()
         except psycopg.errors.UniqueViolation as exc:
             raise PubTaken(kwargs["osm_ref"]) from exc
-        return PubRow.model_validate(row)
+        return self.get(row["id"])
 
     def delete(self, pub_id: UUID) -> None:
         self._conn.execute("DELETE FROM pubs WHERE id = %s", (pub_id,))

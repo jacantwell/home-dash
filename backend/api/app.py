@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, status
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from api.accounts import router as accounts_router
 from api.auth import Claims, ClerkVerifier, bearer_token, current_user
 from api.board import EtchResult, etch_clear, etch_move, etch_state, send_to_board
 from api.calendar import Calendar, CalendarError, CalendarEvent, GoogleCalendar, get_calendar
@@ -234,6 +235,7 @@ def create_app(
     app.state.calendar = calendar
     # None -> built on first use from settings (see get_photo_store)
     app.state.photo_store = photo_store
+    app.include_router(accounts_router)
     app.include_router(gallery_router)
     app.include_router(pubs_router)
 

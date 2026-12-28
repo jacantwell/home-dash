@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     next_public_clerk_publishable_key: str = ""
     clerk_issuer: str = ""
     clerk_authorized_parties: str = ""
+    # admin panel: who may open it, and the key that lists accounts
+    admin_user_ids: str = ""
+    clerk_secret_key: str = ""
     google_calendar_id: str = ""
     # the service account's whole json key, one line; Vercel has no file to point at
     google_service_account_json: str = ""
@@ -66,6 +69,11 @@ class Settings(BaseSettings):
         if self.next_public_clerk_publishable_key:
             return issuer_from_publishable_key(self.next_public_clerk_publishable_key)
         return ""
+
+    @property
+    def admins(self) -> frozenset[str]:
+        """Empty means nobody is an admin."""
+        return frozenset(u.strip() for u in self.admin_user_ids.split(",") if u.strip())
 
     @property
     def authorized_parties(self) -> frozenset[str]:

@@ -311,3 +311,17 @@ class InMemoryPubRepo:
         )
         others = [r for r in pub.ratings if r.clerk_user_id != clerk_user_id]
         self.pubs[pub_id] = pub.model_copy(update={"ratings": [*others, rating]})
+
+
+class InMemoryAccountNameRepo:
+    def __init__(self) -> None:
+        self._names: dict[str, str] = {}
+
+    def all(self) -> dict[str, str]:
+        return dict(self._names)
+
+    def set(self, clerk_user_id: str, name: str) -> None:
+        self._names[clerk_user_id] = name
+
+    def clear(self, clerk_user_id: str) -> None:
+        self._names.pop(clerk_user_id, None)

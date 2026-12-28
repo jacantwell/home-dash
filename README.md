@@ -30,6 +30,7 @@ In development `next.config.ts` rewrites `/api/*` to the FastAPI server on `:800
 
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`: from the Clerk dashboard, or run
   `clerk env pull` with the Clerk CLI to write them for you.
+- `ADMIN_USER_IDS`: Clerk user ids that can open `/admin`, where accounts get their names.
 - `DATABASE_URL`, `LEDBOARD_URL`, `CLERK_AUTHORIZED_PARTIES`: only the backend reads these.
 
 ## Auth
